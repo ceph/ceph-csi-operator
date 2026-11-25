@@ -1,0 +1,60 @@
+# Deploy the CephFS CSI driver.
+# All first-level spec fields are set to the operator's default values
+# (see internal/controller/defaults.go). The two ConfigMaps referenced
+# below are provided in this directory and must be applied first.
+# Full field documentation: kubectl explain driver.spec
+apiVersion: csi.ceph.io/v1
+kind: Driver
+metadata:
+  name: cephfs.csi.ceph.com
+  namespace: ceph-csi-operator-system
+spec:
+  # Driver pod log verbosity (0-5).
+  log:
+    verbosity: 0
+  # Image overrides (see ../image-set.yaml; empty values = defaults).
+  imageSet:
+    name: ceph-csi-operator-image-set
+  # Metadata tag for volumes; set when two clusters share one Ceph.
+  clusterName: ""
+  # Deprecated and ignored by the ceph-csi driver.
+  enableMetadata: false
+  # Fence nodes tainted node.kubernetes.io/out-of-service.
+  enableFencing: false
+  # gRPC timeout in seconds for driver component calls.
+  grpcTimeout: 150
+  # Snapshot behavior: none, volumeSnapshot or volumeGroupSnapshot.
+  snapshotPolicy: volumeSnapshot
+  # Deploy the OMAP generator sidecar (needed for RBD mirroring).
+  generateOMapInfo: false
+  # Volume ownership/permissions policy on mount.
+  fsGroupPolicy: File
+  # Encryption KMS config (see ../encryption-kms-config.yaml; empty = no KMS).
+  encryption:
+    configMapName:
+      name: csi-kms-config
+  # Node plugin (DaemonSet) settings.
+  nodePlugin:
+    kubeletDirPath: /var/lib/kubelet
+  # Controller plugin (Deployment) settings.
+  controllerPlugin:
+    replicas: 2
+  # false skips attach operations; highly discouraged for RWO volumes.
+  attachRequired: true
+  # Liveness metrics sidecar. Uncomment to enable; if you also set
+  # controllerPlugin.hostNetwork, use a distinct metricsPort per driver.
+  #liveness:
+  #  metricsPort: 8080
+  # Controller plugin leader election tuning.
+  leaderElection:
+    leaseDuration: 137
+    renewDeadline: 107
+    retryPeriod: 26
+  # Deploy the CSI-Addons sidecar.
+  deployCsiAddons: false
+  # CephFS client type: kernel or autodetect.
+  cephFsClientType: kernel
+  # Kernel client mount options (e.g. ms_mode=secure for encrypted Ceph).
+  kernelMountOptions: {}
+  # FUSE client mount options.
+  fuseMountOptions: {}

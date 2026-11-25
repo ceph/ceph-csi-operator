@@ -1,0 +1,13 @@
+# Key management service (KMS) configuration for encrypted volumes,
+# referenced by the Driver CRs (spec.encryption.configMapName.name).
+# An empty config means no KMS: encryption passphrases then come from
+# the Ceph secrets referenced by the StorageClass. See the ceph-csi
+# encryption documentation for KMS config examples.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: csi-kms-config
+  namespace: ceph-csi-operator-system
+data:
+  config.json: |
+    {}
