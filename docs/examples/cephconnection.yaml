@@ -1,0 +1,20 @@
+# Ceph cluster connection. Replace REPLACE_WITH_MONITOR_IP:6789 with a
+# monitor IP:port. `ceph mon dump` on the Ceph cluster lists them.
+# Uncomment the fields you want to set.
+# On Rook, do not apply this file.
+# Field reference: kubectl explain cephconnection.spec
+apiVersion: csi.ceph.io/v1
+kind: CephConnection
+metadata:
+  name: ceph-connection
+  namespace: ceph-csi-operator-system
+spec:
+  # Required. Ceph monitor addresses.
+  monitors:
+    - REPLACE_WITH_MONITOR_IP:6789
+
+  # Read from the OSDs closest to the node, based on these node
+  # labels (default off).
+  # readAffinity:
+  #   crushLocationLabels:
+  #     - topology.kubernetes.io/zone
