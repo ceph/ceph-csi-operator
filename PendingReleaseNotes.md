@@ -2,6 +2,20 @@
 
 ## Breaking Changes
 
+- The `csi-snapshot-metadata` sidecar `v1.2.0` authenticates client tokens
+  against its `--audience` flag, which the operator sets to the RBD Driver CR
+  name. In `v1.1.0` and earlier the flag had no effect and the sidecar used
+  `spec.audience` of the `SnapshotMetadataService` CR. A `SnapshotMetadataService`
+  CR whose `spec.audience` differs from the Driver CR name (including any
+  prefix) now fails every call with `Unauthenticated`. Verify that
+  `spec.audience` matches the Driver CR name before upgrading. See
+  [RBD snapshot metadata](docs/features/rbd-snapshot-metadata.md).
+  If `spec.audience` cannot be changed, either keep the previous sidecar image
+  through an image override, or add `--audience=<spec.audience value>` to
+  `spec.controllerPlugin.containerExtraArgs["csi-snapshot-metadata"]` of the
+  Driver CR. Extra arguments are appended after the operator's arguments, and
+  the last `--audience` flag takes effect.
+
 ## Features
 
 ## NOTE
