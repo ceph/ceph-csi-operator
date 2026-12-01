@@ -19,6 +19,7 @@ package utils
 import (
 	"cmp"
 	"fmt"
+	"maps"
 	"os"
 	"slices"
 	"strings"
@@ -153,7 +154,9 @@ func MapToString[K, T ~string](m map[K]T, keyValueSeperator, itemSeperator strin
 	// the separator to be an empty string
 	itemSep := ""
 	bldr := strings.Builder{}
-	for key, value := range m {
+	// Sort the keys so the same map always gives the same string
+	for _, key := range slices.Sorted(maps.Keys(m)) {
+		value := m[key]
 		bldr.WriteString(itemSep)
 		bldr.WriteString(string(key))
 
