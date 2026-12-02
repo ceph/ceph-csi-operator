@@ -65,3 +65,21 @@ Create the name of the service account to use
 {{- define "normalizeDriverName" -}}
 {{- . | lower | replace "." "-" -}}
 {{- end -}}
+
+{{/*
+Namespaces the CSI plugin Secret access is scoped to, as a comma separated list.
+An empty value keeps the cluster-wide Secret rules.
+*/}}
+{{- define "ceph-csi-drivers.secretNamespaces" -}}
+{{- $rbac := .Values.rbac | default dict -}}
+{{- join "," ($rbac.secretNamespaces | default list) -}}
+{{- end -}}
+
+{{/*
+Whether the cluster-wide ServiceAccount rules are kept when Secret access is
+scoped to specific namespaces. Required by the Vault tenant ServiceAccount KMS.
+*/}}
+{{- define "ceph-csi-drivers.keepServiceAccountRules" -}}
+{{- $rbac := .Values.rbac | default dict -}}
+{{- if $rbac.keepServiceAccountRules }}true{{ else }}false{{ end -}}
+{{- end -}}
