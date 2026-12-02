@@ -190,25 +190,6 @@ drivers:
     name: "rbd.csi.ceph.com"
     # -- Enable the RBD driver (default: true)
     enabled: true
-    log:
-      # -- Log verbosity level (0-5) (default: 0)
-      verbosity: 0
-      rotation:
-        # -- Enable log rotation (default: true)
-        # On SELinux-enforcing hosts, combine with controllerPlugin.privileged:true
-        # when using hostPath log storage; the operator does not auto-escalate.
-        enabled: true
-        # -- Maximum number of log files to keep (default: 7)
-        maxFiles: 7
-        # -- Maximum size of each log file (default: "10G")
-        maxLogSize: "10G"
-        # -- Periodicity for log rotation (options: hourly, daily, weekly, monthly) (default: "daily")
-        periodicity: "daily"
-        # -- Default log directory path (default: "")
-        # HostPath prefix for rotated CSI log files. Kubernetes does not relabel
-        # hostPath volumes for SELinux, so unprivileged containers cannot write
-        # there on SELinux-enforcing hosts.
-        logHostPath: ""
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
@@ -248,8 +229,6 @@ drivers:
       annotations: {}
       # -- Affinity settings for the pod (default: {})
       affinity: {}
-      # -- List of tolerations for the pod (default: [])
-      tolerations: []
       # -- List of volumes attached to the pod (default: [])
       volumes: []
       # -- Image pull policy (default: "IfNotPresent")
@@ -270,8 +249,6 @@ drivers:
       # Set to true on SELinux-enforcing hosts (e.g. OpenShift) when log rotation
       # writes to a hostPath volume (see log.rotation.enabled/logHostPath).
       privileged: false
-      # -- List of tolerations for the controller plugin (default: [])
-      tolerations: []
       # -- Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {})
       containerExtraArgs: {}
     # -- List of StorageClass resources to create for this driver (default: [])
@@ -337,25 +314,6 @@ drivers:
     name: "nvmeof.csi.ceph.com"
     # -- Enable the NVMe-oF driver (default: true)
     enabled: true
-    log:
-      # -- Log verbosity level (0-5) (default: 0)
-      verbosity: 0
-      rotation:
-        # -- Enable log rotation (default: true)
-        # On SELinux-enforcing hosts, combine with controllerPlugin.privileged:true
-        # when using hostPath log storage; the operator does not auto-escalate.
-        enabled: true
-        # -- Maximum number of log files to keep (default: 7)
-        maxFiles: 7
-        # -- Maximum size of each log file (default: "10G")
-        maxLogSize: "10G"
-        # -- Periodicity for log rotation (options: hourly, daily, weekly, monthly) (default: "daily")
-        periodicity: "daily"
-        # -- Default log directory path (default: "")
-        # HostPath prefix for rotated CSI log files. Kubernetes does not relabel
-        # hostPath volumes for SELinux, so unprivileged containers cannot write
-        # there on SELinux-enforcing hosts.
-        logHostPath: ""
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
@@ -395,8 +353,6 @@ drivers:
       annotations: {}
       # -- Affinity settings for the pod (default: {})
       affinity: {}
-      # -- List of tolerations for the pod (default: [])
-      tolerations: []
       # -- List of volumes attached to the pod (default: [])
       volumes: []
       # -- Image pull policy (default: "IfNotPresent")
@@ -417,8 +373,6 @@ drivers:
       # Set to true on SELinux-enforcing hosts (e.g. OpenShift) when log rotation
       # writes to a hostPath volume (see log.rotation.enabled/logHostPath).
       privileged: false
-      # -- List of tolerations for the controller plugin (default: [])
-      tolerations: []
       # -- Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {})
       containerExtraArgs: {}
     # -- List of StorageClass resources to create for this driver (default: [])
@@ -484,25 +438,6 @@ drivers:
     name: "cephfs.csi.ceph.com"
     # -- Enable the CephFS driver (default: true)
     enabled: true
-    log:
-      # -- Log verbosity level (0-5) (default: 0)
-      verbosity: 0
-      rotation:
-        # -- Enable log rotation (default: true)
-        # On SELinux-enforcing hosts, combine with controllerPlugin.privileged:true
-        # when using hostPath log storage; the operator does not auto-escalate.
-        enabled: true
-        # -- Maximum number of log files to keep (default: 7)
-        maxFiles: 7
-        # -- Maximum size of each log file (default: "10G")
-        maxLogSize: "10G"
-        # -- Periodicity for log rotation (options: hourly, daily, weekly, monthly) (default: "daily")
-        periodicity: "daily"
-        # -- Default log directory path (default: "")
-        # HostPath prefix for rotated CSI log files. Kubernetes does not relabel
-        # hostPath volumes for SELinux, so unprivileged containers cannot write
-        # there on SELinux-enforcing hosts.
-        logHostPath: ""
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
@@ -542,8 +477,6 @@ drivers:
       annotations: {}
       # -- Affinity settings for the pod (default: {})
       affinity: {}
-      # -- List of tolerations for the pod (default: [])
-      tolerations: []
       # -- List of volumes attached to the pod (default: [])
       volumes: []
       # -- Image pull policy (default: "IfNotPresent")
@@ -564,8 +497,6 @@ drivers:
       # Set to true on SELinux-enforcing hosts (e.g. OpenShift) when log rotation
       # writes to a hostPath volume (see log.rotation.enabled/logHostPath).
       privileged: false
-      # -- List of tolerations for the controller plugin (default: [])
-      tolerations: []
       # -- Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {})
       containerExtraArgs: {}
     # -- List of StorageClass resources to create for this driver (default: [])
@@ -628,25 +559,6 @@ drivers:
     name: "nfs.csi.ceph.com"
     # -- Enable the NFS driver (default: true)
     enabled: true
-    log:
-      # -- Log verbosity level (0-5) (default: 0)
-      verbosity: 0
-      rotation:
-        # -- Enable log rotation (default: true)
-        # On SELinux-enforcing hosts, combine with controllerPlugin.privileged:true
-        # when using hostPath log storage; the operator does not auto-escalate.
-        enabled: true
-        # -- Maximum number of log files to keep (default: 7)
-        maxFiles: 7
-        # -- Maximum size of each log file (default: "10G")
-        maxLogSize: "10G"
-        # -- Periodicity for log rotation (options: hourly, daily, weekly, monthly) (default: "daily")
-        periodicity: "daily"
-        # -- Default log directory path (default: "")
-        # HostPath prefix for rotated CSI log files. Kubernetes does not relabel
-        # hostPath volumes for SELinux, so unprivileged containers cannot write
-        # there on SELinux-enforcing hosts.
-        logHostPath: ""
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
@@ -688,8 +600,6 @@ drivers:
       annotations: {}
       # -- Affinity settings for the pod (default: {})
       affinity: {}
-      # -- List of tolerations for the pod (default: [])
-      tolerations: []
       # -- List of volumes attached to the pod (default: [])
       volumes: []
       # -- Image pull policy (default: "IfNotPresent")
@@ -710,8 +620,6 @@ drivers:
       # Set to true on SELinux-enforcing hosts (e.g. OpenShift) when log rotation
       # writes to a hostPath volume (see log.rotation.enabled/logHostPath).
       privileged: false
-      # -- List of tolerations for the controller plugin (default: [])
-      tolerations: []
       # -- Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {})
       containerExtraArgs: {}
     # -- List of StorageClass resources to create for this driver (default: [])
