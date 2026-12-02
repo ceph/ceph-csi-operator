@@ -247,6 +247,11 @@ verify-helm-values: manifests generate kustomize helmify ## Verify operator valu
 	@python3 hack/verify-helm-values-subset.py build/generated-values-stripped.yaml build/maintained-values-stripped.yaml
 	@rm -rf build
 
+##@ Testing
+.PHONY: verify-drivers-chart-secret-rbac
+verify-drivers-chart-secret-rbac: ## Verify the opt-in namespaced Secret RBAC of the ceph-csi-drivers chart.
+	@hack/verify-drivers-chart-secret-rbac.sh
+
 ##@ Docs
 .PHONY: generate-helm-docs
 generate-helm-docs: helm-docs
