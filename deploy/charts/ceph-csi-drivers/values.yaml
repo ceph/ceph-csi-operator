@@ -191,24 +191,14 @@ drivers:
     # -- Enable the RBD driver (default: true)
     enabled: true
     log:
-      # -- Log verbosity level (0-5) (default: 0)
-      verbosity: 0
-      rotation:
-        # -- Enable log rotation (default: true)
-        # On SELinux-enforcing hosts, combine with controllerPlugin.privileged:true
-        # when using hostPath log storage; the operator does not auto-escalate.
-        enabled: true
-        # -- Maximum number of log files to keep (default: 7)
-        maxFiles: 7
-        # -- Maximum size of each log file (default: "10G")
-        maxLogSize: "10G"
-        # -- Periodicity for log rotation (options: hourly, daily, weekly, monthly) (default: "daily")
-        periodicity: "daily"
-        # -- Default log directory path (default: "")
-        # HostPath prefix for rotated CSI log files. Kubernetes does not relabel
-        # hostPath volumes for SELinux, so unprivileged containers cannot write
-        # there on SELinux-enforcing hosts.
-        logHostPath: ""
+      # Set only the values that should override operatorConfig.driverSpecDefaults.log.
+      # verbosity: 0
+      # rotation:
+      #   enabled: true
+      #   maxFiles: 7
+      #   maxLogSize: "10G"
+      #   periodicity: "daily"
+      #   logHostPath: ""
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
@@ -338,24 +328,14 @@ drivers:
     # -- Enable the NVMe-oF driver (default: true)
     enabled: true
     log:
-      # -- Log verbosity level (0-5) (default: 0)
-      verbosity: 0
-      rotation:
-        # -- Enable log rotation (default: true)
-        # On SELinux-enforcing hosts, combine with controllerPlugin.privileged:true
-        # when using hostPath log storage; the operator does not auto-escalate.
-        enabled: true
-        # -- Maximum number of log files to keep (default: 7)
-        maxFiles: 7
-        # -- Maximum size of each log file (default: "10G")
-        maxLogSize: "10G"
-        # -- Periodicity for log rotation (options: hourly, daily, weekly, monthly) (default: "daily")
-        periodicity: "daily"
-        # -- Default log directory path (default: "")
-        # HostPath prefix for rotated CSI log files. Kubernetes does not relabel
-        # hostPath volumes for SELinux, so unprivileged containers cannot write
-        # there on SELinux-enforcing hosts.
-        logHostPath: ""
+      # Set only the values that should override operatorConfig.driverSpecDefaults.log.
+      # verbosity: 0
+      # rotation:
+      #   enabled: true
+      #   maxFiles: 7
+      #   maxLogSize: "10G"
+      #   periodicity: "daily"
+      #   logHostPath: ""
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
@@ -485,24 +465,14 @@ drivers:
     # -- Enable the CephFS driver (default: true)
     enabled: true
     log:
-      # -- Log verbosity level (0-5) (default: 0)
-      verbosity: 0
-      rotation:
-        # -- Enable log rotation (default: true)
-        # On SELinux-enforcing hosts, combine with controllerPlugin.privileged:true
-        # when using hostPath log storage; the operator does not auto-escalate.
-        enabled: true
-        # -- Maximum number of log files to keep (default: 7)
-        maxFiles: 7
-        # -- Maximum size of each log file (default: "10G")
-        maxLogSize: "10G"
-        # -- Periodicity for log rotation (options: hourly, daily, weekly, monthly) (default: "daily")
-        periodicity: "daily"
-        # -- Default log directory path (default: "")
-        # HostPath prefix for rotated CSI log files. Kubernetes does not relabel
-        # hostPath volumes for SELinux, so unprivileged containers cannot write
-        # there on SELinux-enforcing hosts.
-        logHostPath: ""
+      # Set only the values that should override operatorConfig.driverSpecDefaults.log.
+      # verbosity: 0
+      # rotation:
+      #   enabled: true
+      #   maxFiles: 7
+      #   maxLogSize: "10G"
+      #   periodicity: "daily"
+      #   logHostPath: ""
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
@@ -629,24 +599,14 @@ drivers:
     # -- Enable the NFS driver (default: true)
     enabled: true
     log:
-      # -- Log verbosity level (0-5) (default: 0)
-      verbosity: 0
-      rotation:
-        # -- Enable log rotation (default: true)
-        # On SELinux-enforcing hosts, combine with controllerPlugin.privileged:true
-        # when using hostPath log storage; the operator does not auto-escalate.
-        enabled: true
-        # -- Maximum number of log files to keep (default: 7)
-        maxFiles: 7
-        # -- Maximum size of each log file (default: "10G")
-        maxLogSize: "10G"
-        # -- Periodicity for log rotation (options: hourly, daily, weekly, monthly) (default: "daily")
-        periodicity: "daily"
-        # -- Default log directory path (default: "")
-        # HostPath prefix for rotated CSI log files. Kubernetes does not relabel
-        # hostPath volumes for SELinux, so unprivileged containers cannot write
-        # there on SELinux-enforcing hosts.
-        logHostPath: ""
+      # Set only the values that should override operatorConfig.driverSpecDefaults.log.
+      # verbosity: 0
+      # rotation:
+      #   enabled: true
+      #   maxFiles: 7
+      #   maxLogSize: "10G"
+      #   periodicity: "daily"
+      #   logHostPath: ""
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
