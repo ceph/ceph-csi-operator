@@ -190,6 +190,15 @@ drivers:
     name: "rbd.csi.ceph.com"
     # -- Enable the RBD driver (default: true)
     enabled: true
+    log:
+      # Set only the values that should override operatorConfig.driverSpecDefaults.log.
+      # verbosity: 0
+      # rotation:
+      #   enabled: true
+      #   maxFiles: 7
+      #   maxLogSize: "10G"
+      #   periodicity: "daily"
+      #   logHostPath: ""
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
@@ -318,6 +327,15 @@ drivers:
     name: "nvmeof.csi.ceph.com"
     # -- Enable the NVMe-oF driver (default: true)
     enabled: true
+    log:
+      # Set only the values that should override operatorConfig.driverSpecDefaults.log.
+      # verbosity: 0
+      # rotation:
+      #   enabled: true
+      #   maxFiles: 7
+      #   maxLogSize: "10G"
+      #   periodicity: "daily"
+      #   logHostPath: ""
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
@@ -446,6 +464,15 @@ drivers:
     name: "cephfs.csi.ceph.com"
     # -- Enable the CephFS driver (default: true)
     enabled: true
+    log:
+      # Set only the values that should override operatorConfig.driverSpecDefaults.log.
+      # verbosity: 0
+      # rotation:
+      #   enabled: true
+      #   maxFiles: 7
+      #   maxLogSize: "10G"
+      #   periodicity: "daily"
+      #   logHostPath: ""
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
@@ -571,6 +598,15 @@ drivers:
     name: "nfs.csi.ceph.com"
     # -- Enable the NFS driver (default: true)
     enabled: true
+    log:
+      # Set only the values that should override operatorConfig.driverSpecDefaults.log.
+      # verbosity: 0
+      # rotation:
+      #   enabled: true
+      #   maxFiles: 7
+      #   maxLogSize: "10G"
+      #   periodicity: "daily"
+      #   logHostPath: ""
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
