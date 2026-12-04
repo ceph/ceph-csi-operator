@@ -44,6 +44,10 @@ jobs:
         run: make build-helm-installer
       - name: Verify operator helm values are in sync
         run: make verify-helm-values
+      - name: Install helm
+        run: curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+      - name: Verify drivers chart Secret RBAC
+        run: make verify-drivers-chart-secret-rbac
       - name: Generate operator helm document
         run: make generate-helm-docs
       - name: Check for uncommitted changes
