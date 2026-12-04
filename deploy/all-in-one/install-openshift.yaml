@@ -16899,7 +16899,6 @@ rules:
   - secrets
   verbs:
   - get
-  - list
 - apiGroups:
   - ""
   resources:
@@ -17257,7 +17256,6 @@ rules:
   - secrets
   verbs:
   - get
-  - list
 - apiGroups:
   - ""
   resources:
