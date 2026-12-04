@@ -36,7 +36,7 @@ rules:
   - configmaps
   verbs:
   - get
-{{- if or (not $scopedSecretNamespaces) (eq (include "ceph-csi-drivers.keepServiceAccountRules" .) "true") }}
+{{- if or (not $scopedSecretNamespaces) (eq (include "ceph-csi-drivers.grantServiceAccountAccess" .) "true") }}
 - apiGroups:
   - ""
   resources:

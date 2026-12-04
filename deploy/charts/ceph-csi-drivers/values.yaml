@@ -190,10 +190,10 @@ rbac:
   # a Role with `get` on Secrets plus a RoleBinding for both plugin
   # ServiceAccounts. Empty keeps the cluster-wide rules (default: [])
   secretNamespaces: []
-  # -- Keep the cluster-wide `serviceaccounts` get and `serviceaccounts/token`
-  # create rules when `rbac.secretNamespaces` is set. Required by the Vault
+  # -- Grant the cluster-wide `serviceaccounts` get and `serviceaccounts/token`
+  # create rules even when `rbac.secretNamespaces` is set. Required by the Vault
   # tenant ServiceAccount KMS type (default: false)
-  keepServiceAccountRules: false
+  grantServiceAccountAccess: false
 # Drivers configuration
 drivers:
   # RBD driver configuration
