@@ -5,7 +5,7 @@
 #   2. rbac.secretNamespaces: no cluster-wide Secret/ServiceAccount rules, one
 #      Role with the ClusterRole verbs (get, list, watch) and one RoleBinding per
 #      driver plugin and namespace
-#   3. rbac.keepServiceAccountRules: ServiceAccount rules are kept
+#   3. rbac.grantServiceAccountAccess: ServiceAccount rules are kept
 #
 # Usage: hack/verify-drivers-chart-secret-rbac.sh [chart-dir]
 
@@ -69,10 +69,10 @@ secret_watch_verbs="$(grep -c '^  - watch$' "${tmpdir}/scoped-secret-rbac.yaml" 
 [[ "${secret_watch_verbs}" -eq "${secret_roles}" ]] ||
   fail "Secret Roles do not grant the ClusterRole verbs (get, list, watch)"
 
-echo "Rendering the chart with rbac.keepServiceAccountRules set"
+echo "Rendering the chart with rbac.grantServiceAccountAccess set"
 "${HELM}" template test "${CHART_DIR}" \
   --set 'rbac.secretNamespaces={csi-secrets}' \
-  --set rbac.keepServiceAccountRules=true > "${tmpdir}/keep-sa.yaml"
+  --set rbac.grantServiceAccountAccess=true > "${tmpdir}/keep-sa.yaml"
 
 keep_sa_rules="$(cluster_role_rule_count "${tmpdir}/keep-sa.yaml" serviceaccounts)"
 keep_secret_rules="$(cluster_role_rule_count "${tmpdir}/keep-sa.yaml" secrets)"
