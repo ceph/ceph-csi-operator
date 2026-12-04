@@ -199,7 +199,7 @@ rules:
   - volumegroupreplicationclasses
   verbs:
   - get
-{{- if or (not $scopedSecretNamespaces) (eq (include "ceph-csi-drivers.grantServiceAccountAccess" .) "true") }}
+{{- if eq (include "ceph-csi-drivers.grantServiceAccountAccess" .) "true" }}
 - apiGroups:
   - ""
   resources:

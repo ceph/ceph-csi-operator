@@ -2,10 +2,11 @@
 #
 # Verify the opt-in Secret RBAC scoping of the ceph-csi-drivers chart:
 #   1. default: cluster-wide Secret rules, no namespaced Secret Roles
-#   2. rbac.secretNamespaces: no cluster-wide Secret/ServiceAccount rules, one
-#      Role with the ClusterRole verbs (get, list, watch) and one RoleBinding per
-#      driver plugin and namespace
-#   3. rbac.grantServiceAccountAccess: ServiceAccount rules are kept
+#   2. rbac.secretNamespaces: no cluster-wide Secret rules (ServiceAccount rules
+#      are unaffected), one Role with the ClusterRole verbs (get, list, watch)
+#      and one RoleBinding per driver plugin and namespace
+#   3. rbac.grantServiceAccountAccess=false: cluster-wide ServiceAccount rules
+#      are dropped
 #
 # Usage: hack/verify-drivers-chart-secret-rbac.sh [chart-dir]
 
@@ -53,11 +54,10 @@ echo "Rendering the chart with rbac.secretNamespaces set"
 
 scoped_secret_rules="$(cluster_role_rule_count "${tmpdir}/scoped.yaml" secrets)"
 scoped_sa_rules="$(cluster_role_rule_count "${tmpdir}/scoped.yaml" serviceaccounts)"
-scoped_token_rules="$(cluster_role_rule_count "${tmpdir}/scoped.yaml" serviceaccounts/token)"
 
 [[ "${scoped_secret_rules}" -eq 0 ]] || fail "ClusterRoles still grant access to Secrets: ${scoped_secret_rules}"
-[[ "${scoped_sa_rules}" -eq 0 ]] || fail "ClusterRoles still grant access to ServiceAccounts: ${scoped_sa_rules}"
-[[ "${scoped_token_rules}" -eq 0 ]] || fail "ClusterRoles still create serviceaccounts/token: ${scoped_token_rules}"
+[[ "${scoped_sa_rules}" -eq "${default_sa_rules}" ]] ||
+  fail "ServiceAccount rules are affected by Secret scoping: ${scoped_sa_rules} != ${default_sa_rules}"
 
 secret_roles="$(count_kind "${tmpdir}/scoped-secret-rbac.yaml" Role)"
 secret_bindings="$(count_kind "${tmpdir}/scoped-secret-rbac.yaml" RoleBinding)"
@@ -69,16 +69,15 @@ secret_watch_verbs="$(grep -c '^  - watch$' "${tmpdir}/scoped-secret-rbac.yaml" 
 [[ "${secret_watch_verbs}" -eq "${secret_roles}" ]] ||
   fail "Secret Roles do not grant the ClusterRole verbs (get, list, watch)"
 
-echo "Rendering the chart with rbac.grantServiceAccountAccess set"
+echo "Rendering the chart with rbac.grantServiceAccountAccess=false"
 "${HELM}" template test "${CHART_DIR}" \
   --set 'rbac.secretNamespaces={csi-secrets}' \
-  --set rbac.grantServiceAccountAccess=true > "${tmpdir}/keep-sa.yaml"
+  --set rbac.grantServiceAccountAccess=false > "${tmpdir}/no-sa.yaml"
 
-keep_sa_rules="$(cluster_role_rule_count "${tmpdir}/keep-sa.yaml" serviceaccounts)"
-keep_secret_rules="$(cluster_role_rule_count "${tmpdir}/keep-sa.yaml" secrets)"
+no_sa_rules="$(cluster_role_rule_count "${tmpdir}/no-sa.yaml" serviceaccounts)"
+no_secret_rules="$(cluster_role_rule_count "${tmpdir}/no-sa.yaml" secrets)"
 
-[[ "${keep_sa_rules}" -eq "${default_sa_rules}" ]] ||
-  fail "ServiceAccount rules are not kept: ${keep_sa_rules} != ${default_sa_rules}"
-[[ "${keep_secret_rules}" -eq 0 ]] || fail "Secret rules are still cluster-wide: ${keep_secret_rules}"
+[[ "${no_sa_rules}" -eq 0 ]] || fail "ServiceAccount rules are still granted: ${no_sa_rules}"
+[[ "${no_secret_rules}" -eq 0 ]] || fail "Secret rules are still cluster-wide: ${no_secret_rules}"
 
 echo "PASS: ${secret_roles} namespaced Secret Roles/RoleBindings, no cluster-wide Secret access"

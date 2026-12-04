@@ -191,9 +191,9 @@ rbac:
   # ServiceAccounts. Empty keeps the cluster-wide rules (default: [])
   secretNamespaces: []
   # -- Grant the cluster-wide `serviceaccounts` get and `serviceaccounts/token`
-  # create rules even when `rbac.secretNamespaces` is set. Required by the Vault
-  # tenant ServiceAccount KMS type (default: false)
-  grantServiceAccountAccess: false
+  # create rules independently of `rbac.secretNamespaces`. Required by the Vault
+  # tenant ServiceAccount KMS type. Set to false to drop them (default: true)
+  grantServiceAccountAccess: true
 # Drivers configuration
 drivers:
   # RBD driver configuration
