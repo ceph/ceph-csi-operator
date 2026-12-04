@@ -76,8 +76,8 @@ An empty value keeps the cluster-wide Secret rules.
 {{- end -}}
 
 {{/*
-Whether the cluster-wide ServiceAccount rules are kept when Secret access is
-scoped to specific namespaces. Required by the Vault tenant ServiceAccount KMS.
+Whether the cluster-wide ServiceAccount rules are granted, independently of
+Secret namespace scoping. Required by the Vault tenant ServiceAccount KMS.
 */}}
 {{- define "ceph-csi-drivers.grantServiceAccountAccess" -}}
 {{- $rbac := .Values.rbac | default dict -}}

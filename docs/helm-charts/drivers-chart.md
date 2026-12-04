@@ -307,7 +307,7 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `operatorConfig.driverSpecDefaults.snapshotPolicy` | Snapshot policy (options: none, volumeGroupSnapshot, volumeSnapshot) (default: "none") | `"none"` |
 | `operatorConfig.name` | Name of the operator config (default: "ceph-csi-operator-config") | `"ceph-csi-operator-config"` |
 | `operatorConfig.namespace` | Namespace for the operator configuration (default: "") | `""` |
-| `rbac.grantServiceAccountAccess` | Grant the cluster-wide `serviceaccounts` get and `serviceaccounts/token` create rules even when `rbac.secretNamespaces` is set. Required by the Vault tenant ServiceAccount KMS type (default: false) | `false` |
+| `rbac.grantServiceAccountAccess` | Grant the cluster-wide `serviceaccounts` get and `serviceaccounts/token` create rules independently of `rbac.secretNamespaces`. Required by the Vault tenant ServiceAccount KMS type. Set to false to drop them (default: true) | `true` |
 | `rbac.secretNamespaces` | Namespaces that hold the Secrets referenced by StorageClasses and PersistentVolumes. When non-empty, the node and controller plugin ClusterRoles no longer grant cluster-wide access to Secrets, and each listed namespace gets a Role with `get` on Secrets plus a RoleBinding for both plugin ServiceAccounts. Empty keeps the cluster-wide rules (default: []) | `[]` |
 | `secrets` | List of Secret resources to create for CSI driver authentication (default: []) | `[]` |
 
