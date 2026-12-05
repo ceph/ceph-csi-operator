@@ -2,11 +2,13 @@
 {{- $driver := .Values.drivers.rbd -}}
 {{- if $driver.enabled }}
 {{- $normalizedDriverName := include "normalizeDriverName" $driver.name }}
+{{- $scopedSecretNamespaces := include "ceph-csi-drivers.secretNamespaces" . -}}
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   name: {{ $normalizedDriverName }}-nodeplugin-cr
 rules:
+{{- if not $scopedSecretNamespaces }}
 - apiGroups:
   - ""
   resources:
@@ -15,6 +17,7 @@ rules:
   - get
   - list
   - watch
+{{- end }}
 - apiGroups:
   - ""
   resources:
@@ -35,6 +38,7 @@ rules:
   - configmaps
   verbs:
   - get
+{{- if eq (include "ceph-csi-drivers.grantServiceAccountAccess" .) "true" }}
 - apiGroups:
   - ""
   resources:
@@ -47,6 +51,7 @@ rules:
   - serviceaccounts/token
   verbs:
   - create
+{{- end }}
 - apiGroups:
   - ""
   resources:
