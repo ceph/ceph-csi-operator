@@ -81,5 +81,8 @@ Secret namespace scoping. Required by the Vault tenant ServiceAccount KMS.
 */}}
 {{- define "ceph-csi-drivers.grantServiceAccountAccess" -}}
 {{- $rbac := .Values.rbac | default dict -}}
-{{- if $rbac.grantServiceAccountAccess }}true{{ else }}false{{ end -}}
+{{/* A missing key means the release was rendered from a chart that predates
+rbac.grantServiceAccountAccess, which is what helm upgrade --reuse-values
+reuses. Default it to true so an upgrade does not drop the rules. */}}
+{{- if dig "grantServiceAccountAccess" true $rbac }}true{{ else }}false{{ end -}}
 {{- end -}}
