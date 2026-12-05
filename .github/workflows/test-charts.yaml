@@ -32,6 +32,19 @@ jobs:
       - name: checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
+      # Ganesha < 9.9 answers GET_DIR_DELEGATION with NFS4ERR_OP_ILLEGAL, so every stat()
+      # on the mount fails with EREMOTEIO on kernel >= 6.19 (nfs-ganesha#1385).
+      - name: Disable NFSv4 directory delegations
+        run: |
+            sudo modprobe nfsv4 2>/dev/null || sudo modprobe nfs 2>/dev/null || true
+            param=/sys/module/nfsv4/parameters/directory_delegations
+            if [[ ! -e ${param} ]]; then
+              echo "nfsv4 module parameter ${param} missing on kernel $(uname -r)"
+              exit 1
+            fi
+            echo N | sudo tee ${param}
+            [[ "$(sudo cat ${param})" =~ ^(N|0)$ ]]
+
       - name: Deploy helm charts
         uses: ./.github/actions/deploy-charts
         with:
