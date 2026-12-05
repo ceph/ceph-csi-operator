@@ -45,7 +45,9 @@ jobs:
       - name: Verify operator helm values are in sync
         run: make verify-helm-values
       - name: Install helm
-        run: curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: v3.19.0
       - name: Verify drivers chart Secret RBAC
         run: make verify-drivers-chart-secret-rbac
       - name: Generate operator helm document
