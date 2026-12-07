@@ -187,15 +187,7 @@ rbac:
   # -- Namespaces that hold the Secrets referenced by StorageClasses and
   # PersistentVolumes. When non-empty, the node and controller plugin ClusterRoles
   # no longer grant cluster-wide access to Secrets, and each listed namespace gets
-  # a Role and a RoleBinding per plugin ServiceAccount, with the same Secret verbs
-  # that plugin's ClusterRole grants (`get`, `list` and `watch`; `get` only for
-  # the NFS controller plugin, no Role for the NFS node plugin). Empty keeps the
-  # cluster-wide rules. A comma separated string is accepted as well as a list,
-  # and empty or repeated entries are ignored. Note: cephcsi v3.16.0 caches
-  # Secrets through a cluster-wide informer, which these namespaced Roles do not
-  # cover; it logs forbidden list/watch errors and keeps serving stale Secrets
-  # after rotation. v3.16.1 and later (including the default v3.18.2) read
-  # Secrets with plain GETs and are fully covered (default: [])
+  # a Role and a RoleBinding per plugin ServiceAccount (default: [])
   secretNamespaces: []
   # -- Grant the cluster-wide `serviceaccounts` get and `serviceaccounts/token`
   # create rules independently of `rbac.secretNamespaces`. Required by the Vault
