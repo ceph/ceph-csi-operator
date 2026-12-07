@@ -73,7 +73,7 @@ spec:
                       "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". The variant is applied to the
                       plugin image after resolving any ImageSet ConfigMap override. It cannot
                       be applied to digest pinned or untagged images.
-                    maxLength: 120
+                    maxLength: 60
                     pattern: ^[A-Za-z0-9_][A-Za-z0-9_.-]*$
                     type: string
                   clusterName:

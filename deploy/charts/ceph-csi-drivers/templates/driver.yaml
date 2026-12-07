@@ -29,7 +29,7 @@ spec:
   {{- end }}
   {{- end }}
   {{- if $driver.cephcsiImageVariant }}
-  cephcsiImageVariant: {{ $driver.cephcsiImageVariant }}
+  cephcsiImageVariant: {{ $driver.cephcsiImageVariant | quote }}
   {{- end }}
   {{- if $driver.clusterName }}
   clusterName: {{ $driver.clusterName }}
