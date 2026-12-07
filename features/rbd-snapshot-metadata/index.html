@@ -1484,7 +1484,7 @@ of the RBD controller plugin with the <code>external-snapshot-metadata</code> si
 <ol>
 <li>Install the <a href="https://github.com/kubernetes-csi/external-snapshot-metadata/blob/v1.2.0/client/config/crd/cbt.storage.k8s.io_snapshotmetadataservices.yaml">SnapshotMetadataService CRD</a></li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>kubectl<span class="w"> </span>create<span class="w"> </span>-f<span class="w"> </span>https://raw.githubusercontent.com/kubernetes-csi/external-snapshot-metadata/refs/tags/v1.2.0/client/config/crd/cbt.storage.k8s.io_snapshotmetadataservices.yaml
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>https://raw.githubusercontent.com/kubernetes-csi/external-snapshot-metadata/refs/tags/v1.2.0/client/config/crd/cbt.storage.k8s.io_snapshotmetadataservices.yaml
 </code></pre></div>
 <ol>
 <li>Create a Service to expose the RBD driver pod</li>
@@ -1578,7 +1578,10 @@ of the RBD controller plugin with the <code>external-snapshot-metadata</code> si
 <blockquote>
 <p><strong>Note:</strong>
 - <code>address</code>: Should point to the service created in step 2, replace <code>&lt;service-name&gt;</code>, <code>&lt;driver-namespace&gt;</code>, and <code>&lt;service-port&gt;</code> with your actual values from step 2
-- <code>audience</code>: Must be set to your RBD driver name (e.g., <code>rbd.csi.ceph.com</code>) as configured in the Driver CR name (step 5)
+- <code>audience</code>: Must be exactly the name of the RBD Driver CR (step 4), including any prefix
+  (e.g., <code>rbd.csi.ceph.com</code> for a Driver CR with that name).
+  The operator starts the sidecar with <code>--audience=&lt;Driver CR name&gt;</code>, and clients request
+  their token for the <code>audience</code> value in this CR, so the two must be identical.
 - <code>caCert</code>: Base64-encoded CA certificate bundle</p>
 </blockquote>
 <h2 id="ceph-csi-operator-responsibilities">Ceph-CSI Operator Responsibilities<a class="headerlink" href="#ceph-csi-operator-responsibilities" title="Permanent link">&para;</a></h2>
