@@ -28,6 +28,9 @@ spec:
     name: {{ $driver.imageSet.name }}
   {{- end }}
   {{- end }}
+  {{- if $driver.cephcsiImageVariant }}
+  cephcsiImageVariant: {{ $driver.cephcsiImageVariant }}
+  {{- end }}
   {{- if $driver.clusterName }}
   clusterName: {{ $driver.clusterName }}
   {{- end }}

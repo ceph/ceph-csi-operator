@@ -103,6 +103,7 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `clientProfiles[0].rbd.radosNamespace` | Namespace for RADOS block devices (default: "") | `""` |
 | `drivers.cephfs.attachRequired` | Flag indicating whether attachment is required (default: true) | `true` |
 | `drivers.cephfs.cephFsClientType` | CephFS client type (options: autodetect, kernel) (default: "kernel") | `"kernel"` |
+| `drivers.cephfs.cephcsiImageVariant` | Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "") For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images. | `""` |
 | `drivers.cephfs.clusterName` | Cluster name identifier (default: "") | `""` |
 | `drivers.cephfs.controllerPlugin.containerExtraArgs` | Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {}) | `{}` |
 | `drivers.cephfs.controllerPlugin.deploymentStrategy` | Deployment strategy for the controller plugin (default: {}) | `{}` |
@@ -143,6 +144,7 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.cephfs.volumeSnapshotClasses` | List of VolumeSnapshotClass resources to create (requires snapshot.storage.k8s.io/v1 CRD) (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/cephfs/snapshotclass.yaml> | `[]` |
 | `drivers.nfs.attachRequired` | Flag indicating whether attachment is required (default: true) | `true` |
 | `drivers.nfs.cephFsClientType` | CephFS client type (options: autodetect, kernel) (default: "kernel") | `"kernel"` |
+| `drivers.nfs.cephcsiImageVariant` | Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "") For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images. | `""` |
 | `drivers.nfs.clusterName` | Cluster name identifier (default: "") | `""` |
 | `drivers.nfs.controllerPlugin.containerExtraArgs` | Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {}) | `{}` |
 | `drivers.nfs.controllerPlugin.deploymentStrategy` | Deployment strategy for the controller plugin (default: {}) | `{}` |
@@ -184,6 +186,7 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.nfs.volumeSnapshotClasses` | List of VolumeSnapshotClass resources to create (requires snapshot.storage.k8s.io/v1 CRD) (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/nfs/snapshotclass.yaml> | `[]` |
 | `drivers.nvmeof.attachRequired` | Flag indicating whether attachment is required (default: true) | `true` |
 | `drivers.nvmeof.cephFsClientType` | CephFS client type (options: autodetect, kernel) (default: "kernel") | `"kernel"` |
+| `drivers.nvmeof.cephcsiImageVariant` | Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "") For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images. | `""` |
 | `drivers.nvmeof.clusterName` | Cluster name identifier (default: "") | `""` |
 | `drivers.nvmeof.controllerPlugin.containerExtraArgs` | Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {}) | `{}` |
 | `drivers.nvmeof.controllerPlugin.deploymentStrategy` | Deployment strategy for the controller plugin (default: {}) | `{}` |
@@ -224,6 +227,7 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.nvmeof.volumeSnapshotClasses` | List of VolumeSnapshotClass resources to create (requires snapshot.storage.k8s.io/v1 CRD) (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/rbd/snapshotclass.yaml> | `[]` |
 | `drivers.rbd.attachRequired` | Flag indicating whether attachment is required (default: true) | `true` |
 | `drivers.rbd.cephFsClientType` | CephFS client type (options: autodetect, kernel) (default: "kernel") | `"kernel"` |
+| `drivers.rbd.cephcsiImageVariant` | Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "") For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images. | `""` |
 | `drivers.rbd.clusterName` | Cluster name identifier (default: "") | `""` |
 | `drivers.rbd.controllerPlugin.containerExtraArgs` | Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {}) | `{}` |
 | `drivers.rbd.controllerPlugin.deploymentStrategy` | Deployment strategy for the controller plugin (default: {}) | `{}` |
@@ -269,6 +273,7 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `operatorConfig.create` | Flag to indicate if the config should be created (default: true) | `true` |
 | `operatorConfig.driverSpecDefaults.attachRequired` | Flag indicating whether attachment is required (default: true) | `true` |
 | `operatorConfig.driverSpecDefaults.cephFsClientType` | CephFS client type (options: autodetect, kernel) (default: "kernel") | `"kernel"` |
+| `operatorConfig.driverSpecDefaults.cephcsiImageVariant` | Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "") For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images. | `""` |
 | `operatorConfig.driverSpecDefaults.clusterName` | Cluster name identifier (default: "") | `""` |
 | `operatorConfig.driverSpecDefaults.controllerPlugin.affinity` | Affinity settings for the pod (default: {}) | `{}` |
 | `operatorConfig.driverSpecDefaults.controllerPlugin.containerExtraArgs` | Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {}) | `{}` |

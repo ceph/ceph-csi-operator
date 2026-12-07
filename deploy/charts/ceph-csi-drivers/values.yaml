@@ -112,6 +112,10 @@ operatorConfig:
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
+    # -- Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "")
+    # For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9".
+    # Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images.
+    cephcsiImageVariant: ""
     # -- Cluster name identifier (default: "")
     clusterName: ""
     # -- Flag to enable fencing (default: false)
@@ -223,6 +227,10 @@ drivers:
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
+    # -- Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "")
+    # For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9".
+    # Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images.
+    cephcsiImageVariant: ""
     # -- Cluster name identifier (default: "")
     clusterName: ""
     # -- Flag to enable fencing (default: false)
@@ -370,6 +378,10 @@ drivers:
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
+    # -- Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "")
+    # For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9".
+    # Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images.
+    cephcsiImageVariant: ""
     # -- Cluster name identifier (default: "")
     clusterName: ""
     # -- Flag to enable fencing (default: false)
@@ -517,6 +529,10 @@ drivers:
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
+    # -- Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "")
+    # For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9".
+    # Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images.
+    cephcsiImageVariant: ""
     # -- Cluster name identifier (default: "")
     clusterName: ""
     # -- Flag to enable fencing (default: false)
@@ -661,6 +677,10 @@ drivers:
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
+    # -- Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "")
+    # For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9".
+    # Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images.
+    cephcsiImageVariant: ""
     # -- Cluster name identifier (default: "")
     clusterName: ""
     # -- Flag to enable fencing (default: false)
