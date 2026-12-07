@@ -307,6 +307,18 @@ type DriverSpec struct {
 	//+kubebuilder:validation:XValidation:rule=self.name != "",message="'.name' cannot be empty"
 	ImageSet *corev1.LocalObjectReference `json:"imageSet,omitempty"`
 
+	// Ceph-CSI image variant to append to the plugin image tag. This allows
+	// selecting an alternate Ceph-CSI build without overriding the whole image
+	// reference, for example "rocky9" turns
+	// "quay.io/cephcsi/cephcsi:v3.18.2" into
+	// "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". The variant is applied to the
+	// plugin image after resolving any ImageSet ConfigMap override. It cannot
+	// be applied to digest pinned or untagged images.
+	//+kubebuilder:validation:Optional
+	//+kubebuilder:validation:MaxLength=120
+	//+kubebuilder:validation:Pattern=`^[A-Za-z0-9_][A-Za-z0-9_.-]*$`
+	CephCSIImageVariant string `json:"cephcsiImageVariant,omitempty"`
+
 	// Cluster name identifier to set as metadata on the CephFS subvolume and RBD images. This will be useful in cases
 	// when two container orchestrator clusters (Kubernetes/OCP) are using a single ceph cluster.
 	//+kubebuilder:validation:Optional

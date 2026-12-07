@@ -98,6 +98,37 @@ spec:
     name: rbd-custom-images
 ```
 
+## Image Variants
+
+Some Ceph-CSI releases publish alternate builds of the driver plugin under a
+variant tag, for example `quay.io/cephcsi/cephcsi:v3.18.2-rocky9`. The default
+images are built on Rocky Linux 10 and require an x86-64-v3 CPU, while the
+`rocky9` variant runs on older x86-64-v2 CPUs.
+
+Use `cephcsiImageVariant` to append a variant to the tag of the plugin image
+without having to restate the whole image reference. The operator resolves the
+plugin image, including any ImageSet ConfigMap override, and appends
+`-<variant>` to its tag:
+
+```yaml
+apiVersion: csi.ceph.io/v1
+kind: Driver
+metadata:
+  name: rbd.csi.ceph.com
+  namespace: ceph-csi-operator-system
+spec:
+  cephcsiImageVariant: rocky9
+```
+
+This turns the default `quay.io/cephcsi/cephcsi:v3.18.2` into
+`quay.io/cephcsi/cephcsi:v3.18.2-rocky9`. The variant can also be set globally
+through `OperatorConfig.spec.driverSpecDefaults.cephcsiImageVariant`.
+
+The variant only affects the plugin image. It is applied after any ImageSet
+ConfigMap override is resolved, so a tag-based `plugin` image from a ConfigMap
+also receives the suffix. A variant cannot be applied to an image pinned by
+digest or to an untagged image; the operator reports an error in those cases.
+
 ## Example: Disconnected Deployment
 
 For air-gapped or disconnected environments, you need to mirror all required images to your private registry:

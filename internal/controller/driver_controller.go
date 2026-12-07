@@ -484,6 +484,23 @@ func (r *driverReconcile) LoadAndValidateDesiredState() error {
 		utils.CopyNonEmptyValues(r.images, imageSetCM.Data)
 	}
 
+	// Apply the Ceph-CSI image variant to the resolved plugin image, so that
+	// user provided tag based overrides are honored as well. Digest pinned and
+	// untagged references are rejected by ImageWithVariant.
+	if r.driver.Spec.CephCSIImageVariant != "" {
+		pluginImage, err := utils.ImageWithVariant(r.images["plugin"], r.driver.Spec.CephCSIImageVariant)
+		if err != nil {
+			r.log.Error(
+				err,
+				"Unable to apply the Ceph-CSI image variant to the plugin image",
+				"variant",
+				r.driver.Spec.CephCSIImageVariant,
+			)
+			return err
+		}
+		r.images["plugin"] = pluginImage
+	}
+
 	return nil
 }
 
@@ -1999,6 +2016,9 @@ func mergeDriverSpecs(dest, src *csiv1.DriverSpec) {
 
 	if dest.Log == nil {
 		dest.Log = src.Log
+	}
+	if dest.CephCSIImageVariant == "" {
+		dest.CephCSIImageVariant = src.CephCSIImageVariant
 	}
 	if dest.ClusterName == nil {
 		dest.ClusterName = src.ClusterName

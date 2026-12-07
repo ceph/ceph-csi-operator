@@ -330,3 +330,17 @@ var _ = Describe("copyNonEmptyValues", func() {
 		}))
 	})
 })
+
+var _ = Describe("mergeDriverSpecs", func() {
+	It("should preserve a per-driver Ceph-CSI image variant and use the default otherwise", func() {
+		defaults := &csiv1.DriverSpec{CephCSIImageVariant: "rocky9"}
+
+		perDriver := &csiv1.DriverSpec{CephCSIImageVariant: "rocky8"}
+		mergeDriverSpecs(perDriver, defaults)
+		Expect(perDriver.CephCSIImageVariant).To(Equal("rocky8"))
+
+		inherited := &csiv1.DriverSpec{}
+		mergeDriverSpecs(inherited, defaults)
+		Expect(inherited.CephCSIImageVariant).To(Equal("rocky9"))
+	})
+})

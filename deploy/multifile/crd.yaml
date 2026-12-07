@@ -536,6 +536,18 @@ spec:
                 - autodetect
                 - kernel
                 type: string
+              cephcsiImageVariant:
+                description: |-
+                  Ceph-CSI image variant to append to the plugin image tag. This allows
+                  selecting an alternate Ceph-CSI build without overriding the whole image
+                  reference, for example "rocky9" turns
+                  "quay.io/cephcsi/cephcsi:v3.18.2" into
+                  "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". The variant is applied to the
+                  plugin image after resolving any ImageSet ConfigMap override. It cannot
+                  be applied to digest pinned or untagged images.
+                maxLength: 120
+                pattern: ^[A-Za-z0-9_][A-Za-z0-9_.-]*$
+                type: string
               clusterName:
                 description: |-
                   Cluster name identifier to set as metadata on the CephFS subvolume and RBD images. This will be useful in cases
@@ -7969,6 +7981,18 @@ spec:
                     enum:
                     - autodetect
                     - kernel
+                    type: string
+                  cephcsiImageVariant:
+                    description: |-
+                      Ceph-CSI image variant to append to the plugin image tag. This allows
+                      selecting an alternate Ceph-CSI build without overriding the whole image
+                      reference, for example "rocky9" turns
+                      "quay.io/cephcsi/cephcsi:v3.18.2" into
+                      "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". The variant is applied to the
+                      plugin image after resolving any ImageSet ConfigMap override. It cannot
+                      be applied to digest pinned or untagged images.
+                    maxLength: 120
+                    pattern: ^[A-Za-z0-9_][A-Za-z0-9_.-]*$
                     type: string
                   clusterName:
                     description: |-
