@@ -315,7 +315,7 @@ type DriverSpec struct {
 	// plugin image after resolving any ImageSet ConfigMap override. It cannot
 	// be applied to digest pinned or untagged images.
 	//+kubebuilder:validation:Optional
-	//+kubebuilder:validation:MaxLength=120
+	//+kubebuilder:validation:MaxLength=60
 	//+kubebuilder:validation:Pattern=`^[A-Za-z0-9_][A-Za-z0-9_.-]*$`
 	CephCSIImageVariant string `json:"cephcsiImageVariant,omitempty"`
 

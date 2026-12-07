@@ -33,7 +33,7 @@ spec:
     {{- end }}
     {{- end }}
     {{- if $config.driverSpecDefaults.cephcsiImageVariant }}
-    cephcsiImageVariant: {{ $config.driverSpecDefaults.cephcsiImageVariant }}
+    cephcsiImageVariant: {{ $config.driverSpecDefaults.cephcsiImageVariant | quote }}
     {{- end }}
     {{- if $config.driverSpecDefaults.clusterName }}
     clusterName: {{ $config.driverSpecDefaults.clusterName }}

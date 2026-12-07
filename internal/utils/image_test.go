@@ -17,6 +17,7 @@ limitations under the License.
 package utils
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -54,6 +55,18 @@ func TestImageWithVariant(t *testing.T) {
 			image:   "registry.example.com:5000/cephcsi/cephcsi:v3.18.2",
 			variant: testVariant,
 			want:    "registry.example.com:5000/cephcsi/cephcsi:v3.18.2-rocky9",
+		},
+		{
+			name:    "allows a resulting tag of exactly 128 characters",
+			image:   "quay.io/cephcsi/cephcsi:" + strings.Repeat("a", maxImageTagLength-len(testVariant)-1),
+			variant: testVariant,
+			want:    "quay.io/cephcsi/cephcsi:" + strings.Repeat("a", maxImageTagLength-len(testVariant)-1) + "-" + testVariant,
+		},
+		{
+			name:        "rejects a resulting tag longer than 128 characters",
+			image:       "quay.io/cephcsi/cephcsi:" + strings.Repeat("a", maxImageTagLength-len(testVariant)),
+			variant:     testVariant,
+			expectError: true,
 		},
 		{
 			name:        "rejects a digest reference",

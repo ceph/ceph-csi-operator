@@ -21,6 +21,10 @@ import (
 	"strings"
 )
 
+// maxImageTagLength is the maximum length of a container image tag as defined
+// by the OCI image specification.
+const maxImageTagLength = 128
+
 // ImageWithVariant appends the variant to the tag of the provided image
 // reference. For example, "quay.io/cephcsi/cephcsi:v3.18.2" with the
 // "rocky9" variant becomes "quay.io/cephcsi/cephcsi:v3.18.2-rocky9".
@@ -44,8 +48,18 @@ func ImageWithVariant(image, variant string) (string, error) {
 	// Only a colon after the last path separator denotes a tag; an earlier
 	// colon belongs to a registry port (e.g. "registry:5000/cephcsi").
 	lastSlash := strings.LastIndex(image, "/")
-	if strings.LastIndex(image, ":") <= lastSlash {
+	lastColon := strings.LastIndex(image, ":")
+	if lastColon <= lastSlash {
 		return "", fmt.Errorf("cannot apply image variant %q to untagged image %q", variant, image)
+	}
+
+	tag := image[lastColon+1:]
+	if len(tag)+len(variant)+1 > maxImageTagLength {
+		return "", fmt.Errorf(
+			"cannot apply image variant %q: resulting tag would exceed %d characters",
+			variant,
+			maxImageTagLength,
+		)
 	}
 
 	return image + "-" + variant, nil
