@@ -17734,6 +17734,10 @@ metadata:
 spec:
   egress:
   - {}
+  ingress:
+  - ports:
+    - port: 8081
+      protocol: TCP
   podSelector:
     matchLabels:
       control-plane: ceph-csi-op-controller-manager

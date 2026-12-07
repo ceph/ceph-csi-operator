@@ -6,10 +6,15 @@ metadata:
   labels:
     {{- include "ceph-csi-operator.labels" . | nindent 4 }}
 spec:
-  # Deny all ingress — no exposed ports.
   # Allow open egress for API server access.
   egress:
   - {}
+  # Allow only the health probe port (kubelet); deny all other inbound traffic.
+  # Kubelet probes are not guaranteed to bypass NetworkPolicy on every CNI.
+  ingress:
+  - ports:
+    - port: 8081
+      protocol: TCP
   podSelector:
     matchLabels:
       control-plane: ceph-csi-op-controller-manager
