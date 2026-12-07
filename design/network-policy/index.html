@@ -1729,8 +1729,9 @@ ceph-csi-operator and the CSI driver pods it manages.</p>
 <h2 id="policies">Policies<a class="headerlink" href="#policies" title="Permanent link">&para;</a></h2>
 <h3 id="operator-pod">Operator Pod<a class="headerlink" href="#operator-pod" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Ingress:</strong> Deny all. No exposed ports (metrics disabled by default,
-  kubelet health probes bypass NetworkPolicy).</li>
+<li><strong>Ingress:</strong> Allow TCP 8081 (health probes) only; deny everything else.
+  Metrics are disabled by default. Kubelet probes are not guaranteed to
+  bypass NetworkPolicy, so the probe port must be allowed explicitly.</li>
 <li><strong>Egress:</strong> Open (<code>- {}</code>). Required for API server access. The API server
   ClusterIP varies per cluster (10.96.0.1 on kubeadm, 172.30.0.1 on OpenShift)
   and CNI ipBlock behavior is inconsistent across implementations, so
