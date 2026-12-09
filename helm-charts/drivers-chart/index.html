@@ -2862,6 +2862,16 @@ This chart is a simple packaging of templates that will optionally create ceph-c
 <td><code>""</code></td>
 </tr>
 <tr>
+<td><code>rbac.grantServiceAccountAccess</code></td>
+<td>Grant the cluster-wide <code>serviceaccounts</code> get and <code>serviceaccounts/token</code> create rules independently of <code>rbac.secretNamespaces</code>. Required by the Vault tenant ServiceAccount KMS type. Set to false to drop them (default: true)</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>rbac.secretNamespaces</code></td>
+<td>Namespaces that hold the Secrets referenced by StorageClasses and PersistentVolumes. When non-empty, the node and controller plugin ClusterRoles no longer grant cluster-wide access to Secrets, and each listed namespace gets a Role and a RoleBinding per plugin ServiceAccount (default: [])</td>
+<td><code>[]</code></td>
+</tr>
+<tr>
 <td><code>secrets</code></td>
 <td>List of Secret resources to create for CSI driver authentication (default: [])</td>
 <td><code>[]</code></td>
