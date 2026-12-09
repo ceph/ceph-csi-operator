@@ -182,6 +182,17 @@ operatorConfig:
       affinity: {}
       # -- Image pull policy (default: "IfNotPresent")
       imagePullPolicy: "IfNotPresent"
+# RBAC configuration for the CSI plugin ServiceAccounts
+rbac:
+  # -- Namespaces that hold the Secrets referenced by StorageClasses and
+  # PersistentVolumes. When non-empty, the node and controller plugin ClusterRoles
+  # no longer grant cluster-wide access to Secrets, and each listed namespace gets
+  # a Role and a RoleBinding per plugin ServiceAccount (default: [])
+  secretNamespaces: []
+  # -- Grant the cluster-wide `serviceaccounts` get and `serviceaccounts/token`
+  # create rules independently of `rbac.secretNamespaces`. Required by the Vault
+  # tenant ServiceAccount KMS type. Set to false to drop them (default: true)
+  grantServiceAccountAccess: true
 # Drivers configuration
 drivers:
   # RBD driver configuration

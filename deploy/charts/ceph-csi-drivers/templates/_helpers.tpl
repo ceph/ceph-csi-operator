@@ -65,3 +65,39 @@ Create the name of the service account to use
 {{- define "normalizeDriverName" -}}
 {{- . | lower | replace "." "-" -}}
 {{- end -}}
+
+{{/*
+Namespaces the CSI plugin Secret access is scoped to, as a comma separated list.
+An empty value keeps the cluster-wide Secret rules. A comma separated string is
+accepted as well as a list. Empty entries and duplicates are dropped, so a
+namespace listed twice does not render the same Role twice.
+*/}}
+{{- define "ceph-csi-drivers.secretNamespaces" -}}
+{{- $rbac := .Values.rbac | default dict -}}
+{{- $namespaces := $rbac.secretNamespaces | default list -}}
+{{- if kindIs "string" $namespaces -}}
+{{- $namespaces = splitList "," $namespaces -}}
+{{- end -}}
+{{- $cleaned := list -}}
+{{- range $namespaces -}}
+{{- $namespace := trim . -}}
+{{- if and $namespace (not (has $namespace $cleaned)) -}}
+{{- $cleaned = append $cleaned $namespace -}}
+{{- end -}}
+{{- end -}}
+{{- join "," $cleaned -}}
+{{- end -}}
+
+{{/*
+Whether the cluster-wide ServiceAccount rules are granted, independently of
+Secret namespace scoping. Required by the Vault tenant ServiceAccount KMS.
+*/}}
+{{- define "ceph-csi-drivers.grantServiceAccountAccess" -}}
+{{- $rbac := .Values.rbac | default dict -}}
+{{/* A missing key means the release was rendered from a chart that predates
+rbac.grantServiceAccountAccess, which is what helm upgrade --reuse-values
+reuses. Default it to true so an upgrade does not drop the rules.
+Compare the string form: --set-string and quoted values in a values file hand
+over the string "false", which is not falsy in a template condition. */}}
+{{- if eq (toString (dig "grantServiceAccountAccess" true $rbac)) "true" }}true{{ else }}false{{ end -}}
+{{- end -}}
