@@ -1842,6 +1842,11 @@ This chart is a simple packaging of templates that will optionally create ceph-c
 <td><code>"kernel"</code></td>
 </tr>
 <tr>
+<td><code>drivers.cephfs.cephcsiImageVariant</code></td>
+<td>Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "") For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images.</td>
+<td><code>""</code></td>
+</tr>
+<tr>
 <td><code>drivers.cephfs.clusterName</code></td>
 <td>Cluster name identifier (default: "")</td>
 <td><code>""</code></td>
@@ -2040,6 +2045,11 @@ This chart is a simple packaging of templates that will optionally create ceph-c
 <td><code>drivers.nfs.cephFsClientType</code></td>
 <td>CephFS client type (options: autodetect, kernel) (default: "kernel")</td>
 <td><code>"kernel"</code></td>
+</tr>
+<tr>
+<td><code>drivers.nfs.cephcsiImageVariant</code></td>
+<td>Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "") For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images.</td>
+<td><code>""</code></td>
 </tr>
 <tr>
 <td><code>drivers.nfs.clusterName</code></td>
@@ -2247,6 +2257,11 @@ This chart is a simple packaging of templates that will optionally create ceph-c
 <td><code>"kernel"</code></td>
 </tr>
 <tr>
+<td><code>drivers.nvmeof.cephcsiImageVariant</code></td>
+<td>Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "") For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images.</td>
+<td><code>""</code></td>
+</tr>
+<tr>
 <td><code>drivers.nvmeof.clusterName</code></td>
 <td>Cluster name identifier (default: "")</td>
 <td><code>""</code></td>
@@ -2445,6 +2460,11 @@ This chart is a simple packaging of templates that will optionally create ceph-c
 <td><code>drivers.rbd.cephFsClientType</code></td>
 <td>CephFS client type (options: autodetect, kernel) (default: "kernel")</td>
 <td><code>"kernel"</code></td>
+</tr>
+<tr>
+<td><code>drivers.rbd.cephcsiImageVariant</code></td>
+<td>Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "") For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images.</td>
+<td><code>""</code></td>
 </tr>
 <tr>
 <td><code>drivers.rbd.clusterName</code></td>
@@ -2670,6 +2690,11 @@ This chart is a simple packaging of templates that will optionally create ceph-c
 <td><code>operatorConfig.driverSpecDefaults.cephFsClientType</code></td>
 <td>CephFS client type (options: autodetect, kernel) (default: "kernel")</td>
 <td><code>"kernel"</code></td>
+</tr>
+<tr>
+<td><code>operatorConfig.driverSpecDefaults.cephcsiImageVariant</code></td>
+<td>Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "") For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images.</td>
+<td><code>""</code></td>
 </tr>
 <tr>
 <td><code>operatorConfig.driverSpecDefaults.clusterName</code></td>
