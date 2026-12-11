@@ -1,0 +1,18 @@
+# Container image overrides for the CSI drivers, referenced by the
+# Driver CRs (spec.imageSet.name). Empty values mean "use the
+# operator's built-in defaults"; set a key to a full image reference
+# to override that one image.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ceph-csi-operator-image-set
+  namespace: ceph-csi-operator-system
+data:
+  provisioner: ""
+  attacher: ""
+  resizer: ""
+  snapshotter: ""
+  registrar: ""
+  snapshot-metadata: ""
+  plugin: ""
+  addons: ""
