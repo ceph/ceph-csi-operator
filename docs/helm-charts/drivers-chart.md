@@ -66,6 +66,25 @@ This will create ClusterRoleBindings in the driver namespace that bind the drive
 
 ## Configuration
 
+### Driver log settings and tolerations
+
+Drivers inherit log settings and node and controller plugin tolerations from
+`OperatorConfig.spec.driverSpecDefaults` when the corresponding driver settings
+are omitted. Set `operatorConfig.driverSpecDefaults` in the chart to configure
+these defaults for all drivers. With `operatorConfig.create: false`, the
+operator reads inherited settings from the existing OperatorConfig.
+
+Set `drivers.<type>.log` to override log settings for a driver. Helm fills in
+any unspecified log fields from the chart's `operatorConfig.driverSpecDefaults.log`
+values. Use `rotation.enabled: false` to disable rotation and `verbosity: 0`
+to select the default verbosity explicitly.
+
+Set `drivers.<type>.nodePlugin.tolerations` or
+`drivers.<type>.controllerPlugin.tolerations` to replace the corresponding
+toleration list. Set either list to `[]` to override the default with an empty list.
+
+### Chart values
+
 The following table lists the configurable parameters of the ceph-csi-drivers chart and their default values.
 
 | Parameter | Description | Default |
@@ -111,7 +130,6 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.cephfs.controllerPlugin.privileged` | Flag to indicate if the container should be privileged (default: false) Set to true on SELinux-enforcing hosts (e.g. OpenShift) when log rotation writes to a hostPath volume (see log.rotation.enabled/logHostPath). | `false` |
 | `drivers.cephfs.controllerPlugin.replicas` | Number of replicas for the controller plugin (default: 1) | `1` |
 | `drivers.cephfs.controllerPlugin.resources` | Resource requirements for controller plugin containers (default: {}) | `{}` |
-| `drivers.cephfs.controllerPlugin.tolerations` | List of tolerations for the controller plugin (default: []) | `[]` |
 | `drivers.cephfs.deployCsiAddons` | Flag to deploy CSI Addons (default: false) | `false` |
 | `drivers.cephfs.enableFencing` | Flag to enable fencing (default: false) | `false` |
 | `drivers.cephfs.enabled` | Enable the CephFS driver (default: true) | `true` |
@@ -122,12 +140,6 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.cephfs.grpcTimeout` | gRPC timeout in seconds (default: 30) | `30` |
 | `drivers.cephfs.imageSet.name` | ConfigMap reference to the image set for the driver (default: "") | `""` |
 | `drivers.cephfs.kernelMountOptions` | Kernel mount options (default: {}) | `{}` |
-| `drivers.cephfs.log.rotation.enabled` | Enable log rotation (default: true) On SELinux-enforcing hosts, combine with controllerPlugin.privileged:true when using hostPath log storage; the operator does not auto-escalate. | `true` |
-| `drivers.cephfs.log.rotation.logHostPath` | Default log directory path (default: "") HostPath prefix for rotated CSI log files. Kubernetes does not relabel hostPath volumes for SELinux, so unprivileged containers cannot write there on SELinux-enforcing hosts. | `""` |
-| `drivers.cephfs.log.rotation.maxFiles` | Maximum number of log files to keep (default: 7) | `7` |
-| `drivers.cephfs.log.rotation.maxLogSize` | Maximum size of each log file (default: "10G") | `"10G"` |
-| `drivers.cephfs.log.rotation.periodicity` | Periodicity for log rotation (options: hourly, daily, weekly, monthly) (default: "daily") | `"daily"` |
-| `drivers.cephfs.log.verbosity` | Log verbosity level (0-5) (default: 0) | `0` |
 | `drivers.cephfs.name` | CSI driver name for CephFS (default: "cephfs.csi.ceph.com") | `"cephfs.csi.ceph.com"` |
 | `drivers.cephfs.nodePlugin.affinity` | Affinity settings for the pod (default: {}) | `{}` |
 | `drivers.cephfs.nodePlugin.annotations` | Custom annotations for the pod (default: {}) | `{}` |
@@ -135,7 +147,6 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.cephfs.nodePlugin.imagePullPolicy` | Image pull policy (default: "IfNotPresent") | `"IfNotPresent"` |
 | `drivers.cephfs.nodePlugin.labels` | Custom labels for the pod (default: {}) | `{}` |
 | `drivers.cephfs.nodePlugin.priorityClassName` | Pod's priority class name (default: "") | `""` |
-| `drivers.cephfs.nodePlugin.tolerations` | List of tolerations for the pod (default: []) | `[]` |
 | `drivers.cephfs.nodePlugin.volumes` | List of volumes attached to the pod (default: []) | `[]` |
 | `drivers.cephfs.snapshotPolicy` | Snapshot policy (options: none, volumeGroupSnapshot, volumeSnapshot) (default: "volumeSnapshot") | `"volumeSnapshot"` |
 | `drivers.cephfs.storageClasses` | List of StorageClass resources to create for this driver (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/cephfs/storageclass.yaml> | `[]` |
@@ -152,7 +163,6 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.nfs.controllerPlugin.privileged` | Flag to indicate if the container should be privileged (default: false) Set to true on SELinux-enforcing hosts (e.g. OpenShift) when log rotation writes to a hostPath volume (see log.rotation.enabled/logHostPath). | `false` |
 | `drivers.nfs.controllerPlugin.replicas` | Number of replicas for the controller plugin (default: 1) | `1` |
 | `drivers.nfs.controllerPlugin.resources` | Resource requirements for controller plugin containers (default: {}) | `{}` |
-| `drivers.nfs.controllerPlugin.tolerations` | List of tolerations for the controller plugin (default: []) | `[]` |
 | `drivers.nfs.deployCsiAddons` | Flag to deploy CSI Addons (default: false) | `false` |
 | `drivers.nfs.enableFencing` | Flag to enable fencing (default: false) | `false` |
 | `drivers.nfs.enabled` | Enable the NFS driver (default: true) | `true` |
@@ -163,12 +173,6 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.nfs.grpcTimeout` | gRPC timeout in seconds (default: 30) | `30` |
 | `drivers.nfs.imageSet.name` | ConfigMap reference to the image set for the driver (default: "") | `""` |
 | `drivers.nfs.kernelMountOptions` | Kernel mount options (default: {}) | `{}` |
-| `drivers.nfs.log.rotation.enabled` | Enable log rotation (default: true) On SELinux-enforcing hosts, combine with controllerPlugin.privileged:true when using hostPath log storage; the operator does not auto-escalate. | `true` |
-| `drivers.nfs.log.rotation.logHostPath` | Default log directory path (default: "") HostPath prefix for rotated CSI log files. Kubernetes does not relabel hostPath volumes for SELinux, so unprivileged containers cannot write there on SELinux-enforcing hosts. | `""` |
-| `drivers.nfs.log.rotation.maxFiles` | Maximum number of log files to keep (default: 7) | `7` |
-| `drivers.nfs.log.rotation.maxLogSize` | Maximum size of each log file (default: "10G") | `"10G"` |
-| `drivers.nfs.log.rotation.periodicity` | Periodicity for log rotation (options: hourly, daily, weekly, monthly) (default: "daily") | `"daily"` |
-| `drivers.nfs.log.verbosity` | Log verbosity level (0-5) (default: 0) | `0` |
 | `drivers.nfs.name` | CSI driver name for NFS (default: "nfs.csi.ceph.com") | `"nfs.csi.ceph.com"` |
 | `drivers.nfs.nodePlugin.affinity` | Affinity settings for the pod (default: {}) | `{}` |
 | `drivers.nfs.nodePlugin.annotations` | Custom annotations for the pod (default: {}) | `{}` |
@@ -177,7 +181,6 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.nfs.nodePlugin.labels` | Custom labels for the pod (default: {}) | `{}` |
 | `drivers.nfs.nodePlugin.priorityClassName` | Pod's priority class name (default: "") | `""` |
 | `drivers.nfs.nodePlugin.serviceAccountName` | Service account name for the pod (default: "") | `""` |
-| `drivers.nfs.nodePlugin.tolerations` | List of tolerations for the pod (default: []) | `[]` |
 | `drivers.nfs.nodePlugin.volumes` | List of volumes attached to the pod (default: []) | `[]` |
 | `drivers.nfs.snapshotPolicy` | Snapshot policy (options: none, volumeGroupSnapshot, volumeSnapshot) (default: "volumeSnapshot") | `"volumeSnapshot"` |
 | `drivers.nfs.storageClasses` | List of StorageClass resources to create for this driver (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/nfs/storageclass.yaml> | `[]` |
@@ -194,7 +197,6 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.nvmeof.controllerPlugin.privileged` | Flag to indicate if the container should be privileged (default: false) Set to true on SELinux-enforcing hosts (e.g. OpenShift) when log rotation writes to a hostPath volume (see log.rotation.enabled/logHostPath). | `false` |
 | `drivers.nvmeof.controllerPlugin.replicas` | Number of replicas for the controller plugin (default: 1) | `1` |
 | `drivers.nvmeof.controllerPlugin.resources` | Resource requirements for controller plugin containers (default: {}) | `{}` |
-| `drivers.nvmeof.controllerPlugin.tolerations` | List of tolerations for the controller plugin (default: []) | `[]` |
 | `drivers.nvmeof.deployCsiAddons` | Flag to deploy CSI Addons (default: false) | `false` |
 | `drivers.nvmeof.enableFencing` | Flag to enable fencing (default: false) | `false` |
 | `drivers.nvmeof.enabled` | Enable the NVMe-oF driver (default: true) | `true` |
@@ -205,12 +207,6 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.nvmeof.grpcTimeout` | gRPC timeout in seconds (default: 30) | `30` |
 | `drivers.nvmeof.imageSet.name` | ConfigMap reference to the image set for the driver (default: "") | `""` |
 | `drivers.nvmeof.kernelMountOptions` | Kernel mount options (default: {}) | `{}` |
-| `drivers.nvmeof.log.rotation.enabled` | Enable log rotation (default: true) On SELinux-enforcing hosts, combine with controllerPlugin.privileged:true when using hostPath log storage; the operator does not auto-escalate. | `true` |
-| `drivers.nvmeof.log.rotation.logHostPath` | Default log directory path (default: "") HostPath prefix for rotated CSI log files. Kubernetes does not relabel hostPath volumes for SELinux, so unprivileged containers cannot write there on SELinux-enforcing hosts. | `""` |
-| `drivers.nvmeof.log.rotation.maxFiles` | Maximum number of log files to keep (default: 7) | `7` |
-| `drivers.nvmeof.log.rotation.maxLogSize` | Maximum size of each log file (default: "10G") | `"10G"` |
-| `drivers.nvmeof.log.rotation.periodicity` | Periodicity for log rotation (options: hourly, daily, weekly, monthly) (default: "daily") | `"daily"` |
-| `drivers.nvmeof.log.verbosity` | Log verbosity level (0-5) (default: 0) | `0` |
 | `drivers.nvmeof.name` | CSI driver name for NVMe-oF (default: "nvmeof.csi.ceph.com") | `"nvmeof.csi.ceph.com"` |
 | `drivers.nvmeof.nodePlugin.affinity` | Affinity settings for the pod (default: {}) | `{}` |
 | `drivers.nvmeof.nodePlugin.annotations` | Custom annotations for the pod (default: {}) | `{}` |
@@ -218,7 +214,6 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.nvmeof.nodePlugin.imagePullPolicy` | Image pull policy (default: "IfNotPresent") | `"IfNotPresent"` |
 | `drivers.nvmeof.nodePlugin.labels` | Custom labels for the pod (default: {}) | `{}` |
 | `drivers.nvmeof.nodePlugin.priorityClassName` | Pod's priority class name (default: "") | `""` |
-| `drivers.nvmeof.nodePlugin.tolerations` | List of tolerations for the pod (default: []) | `[]` |
 | `drivers.nvmeof.nodePlugin.volumes` | List of volumes attached to the pod (default: []) | `[]` |
 | `drivers.nvmeof.snapshotPolicy` | Snapshot policy (options: none, volumeGroupSnapshot, volumeSnapshot) (default: "none") | `"none"` |
 | `drivers.nvmeof.storageClasses` | List of StorageClass resources to create for this driver (default: []) NVMe-oF is backed by RBD; for all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/rbd/storageclass.yaml> | `[]` |
@@ -235,7 +230,6 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.rbd.controllerPlugin.privileged` | Flag to indicate if the container should be privileged (default: false) Set to true on SELinux-enforcing hosts (e.g. OpenShift) when log rotation writes to a hostPath volume (see log.rotation.enabled/logHostPath). | `false` |
 | `drivers.rbd.controllerPlugin.replicas` | Number of replicas for the controller plugin (default: 1) | `1` |
 | `drivers.rbd.controllerPlugin.resources` | Resource requirements for controller plugin containers (default: {}) | `{}` |
-| `drivers.rbd.controllerPlugin.tolerations` | List of tolerations for the controller plugin (default: []) | `[]` |
 | `drivers.rbd.deployCsiAddons` | Flag to deploy CSI Addons (default: false) | `false` |
 | `drivers.rbd.enableFencing` | Flag to enable fencing (default: false) | `false` |
 | `drivers.rbd.enabled` | Enable the RBD driver (default: true) | `true` |
@@ -246,12 +240,6 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.rbd.grpcTimeout` | gRPC timeout in seconds (default: 30) | `30` |
 | `drivers.rbd.imageSet.name` | ConfigMap reference to the image set for the driver (default: "") | `""` |
 | `drivers.rbd.kernelMountOptions` | Kernel mount options (default: {}) | `{}` |
-| `drivers.rbd.log.rotation.enabled` | Enable log rotation (default: true) On SELinux-enforcing hosts, combine with controllerPlugin.privileged:true when using hostPath log storage; the operator does not auto-escalate. | `true` |
-| `drivers.rbd.log.rotation.logHostPath` | Default log directory path (default: "") HostPath prefix for rotated CSI log files. Kubernetes does not relabel hostPath volumes for SELinux, so unprivileged containers cannot write there on SELinux-enforcing hosts. | `""` |
-| `drivers.rbd.log.rotation.maxFiles` | Maximum number of log files to keep (default: 7) | `7` |
-| `drivers.rbd.log.rotation.maxLogSize` | Maximum size of each log file (default: "10G") | `"10G"` |
-| `drivers.rbd.log.rotation.periodicity` | Periodicity for log rotation (options: hourly, daily, weekly, monthly) (default: "daily") | `"daily"` |
-| `drivers.rbd.log.verbosity` | Log verbosity level (0-5) (default: 0) | `0` |
 | `drivers.rbd.name` | CSI driver name for RBD (default: "rbd.csi.ceph.com") | `"rbd.csi.ceph.com"` |
 | `drivers.rbd.nodePlugin.affinity` | Affinity settings for the pod (default: {}) | `{}` |
 | `drivers.rbd.nodePlugin.annotations` | Custom annotations for the pod (default: {}) | `{}` |
@@ -259,7 +247,6 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.rbd.nodePlugin.imagePullPolicy` | Image pull policy (default: "IfNotPresent") | `"IfNotPresent"` |
 | `drivers.rbd.nodePlugin.labels` | Custom labels for the pod (default: {}) | `{}` |
 | `drivers.rbd.nodePlugin.priorityClassName` | Pod's priority class name (default: "") | `""` |
-| `drivers.rbd.nodePlugin.tolerations` | List of tolerations for the pod (default: []) | `[]` |
 | `drivers.rbd.nodePlugin.volumes` | List of volumes attached to the pod (default: []) | `[]` |
 | `drivers.rbd.snapshotPolicy` | Snapshot policy (options: none, volumeGroupSnapshot, volumeSnapshot) (default: "none") | `"none"` |
 | `drivers.rbd.storageClasses` | List of StorageClass resources to create for this driver (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/rbd/storageclass.yaml> | `[]` |

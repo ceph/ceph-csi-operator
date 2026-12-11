@@ -10,15 +10,17 @@ metadata:
   namespace: {{ $root.Release.Namespace }}
 spec:
   {{- if $driver.log }}
+  {{- $logDefaults := ($root.Values.operatorConfig.driverSpecDefaults | default dict).log | default dict }}
+  {{- $log := mergeOverwrite (deepCopy $logDefaults) $driver.log }}
   log:
-    verbosity: {{ $driver.log.verbosity }}
-    {{- if and $driver.log.rotation (ne $driver.log.rotation.enabled false) }}
+    verbosity: {{ $log.verbosity | default 0 }}
+    {{- if and $log.rotation (ne $log.rotation.enabled false) }}
     rotation:
-      maxFiles: {{ $driver.log.rotation.maxFiles }}
-      maxLogSize: {{ $driver.log.rotation.maxLogSize }}
-      periodicity: {{ $driver.log.rotation.periodicity }}
-      {{- if $driver.log.rotation.logHostPath }}
-      logHostPath: {{ $driver.log.rotation.logHostPath }}
+      maxFiles: {{ dig "maxFiles" 7 $log.rotation }}
+      maxLogSize: {{ dig "maxLogSize" "10G" $log.rotation }}
+      periodicity: {{ dig "periodicity" "daily" $log.rotation }}
+      {{- if $log.rotation.logHostPath }}
+      logHostPath: {{ $log.rotation.logHostPath }}
       {{- end }}
     {{- end }}
   {{- end }}
@@ -97,7 +99,9 @@ spec:
     {{- if $driver.nodePlugin.affinity }}
     affinity: {{ $driver.nodePlugin.affinity | toYaml | nindent 6 }}
     {{- end }}
+    {{- if ne $driver.nodePlugin.tolerations nil }}
     tolerations: {{ $driver.nodePlugin.tolerations | toYaml | nindent 8 }}
+    {{- end }}
     {{- if $driver.nodePlugin.imagePullPolicy }}
     imagePullPolicy: {{ $driver.nodePlugin.imagePullPolicy }}
     {{- end }}
@@ -145,8 +149,10 @@ spec:
     {{- if $driver.controllerPlugin.affinity }}
     affinity: {{ $driver.controllerPlugin.affinity | toYaml | nindent 6 }}
     {{- end }}
+    {{- if ne $driver.controllerPlugin.tolerations nil }}
     tolerations:
     {{- toYaml $driver.controllerPlugin.tolerations | nindent 8 }}
+    {{- end }}
     volumes:
       {{- if $driver.controllerPlugin.volumes }}
       {{- toYaml $driver.controllerPlugin.volumes | nindent 6 }}
