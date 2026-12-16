@@ -184,52 +184,52 @@ spec:
       resources:
         attacher:
           limits:
-            cpu: '200'
+            cpu: '200m'
             memory: '500'
           requests:
-            cpu: '100'
+            cpu: '100m'
             memory: '250'
         snapshotter:
           limits:
-            cpu: '200'
+            cpu: '200m'
             memory: '500'
           requests:
-            cpu: '100'
+            cpu: '100m'
             memory: '250'
         resizer:
           limits:
-            cpu: '200'
+            cpu: '200m'
             memory: '500'
           requests:
-            cpu: '100'
+            cpu: '100m'
             memory: '250'
         provisioner:
           limits:
-            cpu: '200'
+            cpu: '200m'
             memory: '500'
           requests:
-            cpu: '100'
+            cpu: '100m'
             memory: '250'
         omapGenerator:
           limits:
-            cpu: '200'
+            cpu: '200m'
             memory: '500'
           requests:
-            cpu: '100'
+            cpu: '100m'
             memory: '250'
         liveness:
           limits:
-            cpu: '200'
+            cpu: '200m'
             memory: '500'
           requests:
-            cpu: '100'
+            cpu: '100m'
             memory: '250'
         plugin:
           limits:
-            cpu: '200'
+            cpu: '200m'
             memory: '500'
           requests:
-            cpu: '100'
+            cpu: '100m'
             memory: '250'
       podResources:
         limits:

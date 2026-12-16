@@ -378,7 +378,10 @@ var _ = Describe("Pod resources", func() {
 				PodCommonSpec: csiv1.PodCommonSpec{PodResources: controllerPodResources},
 			},
 		}
-		dest := &csiv1.DriverSpec{}
+		dest := &csiv1.DriverSpec{
+			NodePlugin:       &csiv1.NodePluginSpec{},
+			ControllerPlugin: &csiv1.ControllerPluginSpec{},
+		}
 
 		mergeDriverSpecs(dest, defaults)
 
