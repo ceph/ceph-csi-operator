@@ -21,6 +21,9 @@
 - The `ceph-csi-drivers` chart can scope the CSI plugin Secret access to the
   namespaces that hold the Secrets (`rbac.secretNamespaces`) instead of granting
   cluster-wide access from the node and controller plugin ClusterRoles.
+- Support pod-level resource requests and limits for driver pods through the
+  `podResources` field of the `nodePlugin` and `controllerPlugin` specs, and
+  the corresponding `ceph-csi-drivers` Helm chart values.
 
 ## NOTE
 
