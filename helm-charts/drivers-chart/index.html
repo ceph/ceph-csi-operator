@@ -833,6 +833,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../features/pod-resources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pod-level Resources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../features/rbd-snapshot-metadata/" class="md-nav__link">
         
   
@@ -1867,6 +1895,11 @@ This chart is a simple packaging of templates that will optionally create ceph-c
 <td><code>false</code></td>
 </tr>
 <tr>
+<td><code>drivers.cephfs.controllerPlugin.podResources</code></td>
+<td>Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})</td>
+<td><code>{}</code></td>
+</tr>
+<tr>
 <td><code>drivers.cephfs.controllerPlugin.privileged</code></td>
 <td>Flag to indicate if the container should be privileged (default: false) Set to true on SELinux-enforcing hosts (e.g. OpenShift) when log rotation writes to a hostPath volume (see log.rotation.enabled/logHostPath).</td>
 <td><code>false</code></td>
@@ -1997,6 +2030,11 @@ This chart is a simple packaging of templates that will optionally create ceph-c
 <td><code>{}</code></td>
 </tr>
 <tr>
+<td><code>drivers.cephfs.nodePlugin.podResources</code></td>
+<td>Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})</td>
+<td><code>{}</code></td>
+</tr>
+<tr>
 <td><code>drivers.cephfs.nodePlugin.priorityClassName</code></td>
 <td>Pod's priority class name (default: "")</td>
 <td><code>""</code></td>
@@ -2070,6 +2108,11 @@ This chart is a simple packaging of templates that will optionally create ceph-c
 <td><code>drivers.nfs.controllerPlugin.hostNetwork</code></td>
 <td>Flag to use host network for the controller plugin (default: false)</td>
 <td><code>false</code></td>
+</tr>
+<tr>
+<td><code>drivers.nfs.controllerPlugin.podResources</code></td>
+<td>Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})</td>
+<td><code>{}</code></td>
 </tr>
 <tr>
 <td><code>drivers.nfs.controllerPlugin.privileged</code></td>
@@ -2202,6 +2245,11 @@ This chart is a simple packaging of templates that will optionally create ceph-c
 <td><code>{}</code></td>
 </tr>
 <tr>
+<td><code>drivers.nfs.nodePlugin.podResources</code></td>
+<td>Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})</td>
+<td><code>{}</code></td>
+</tr>
+<tr>
 <td><code>drivers.nfs.nodePlugin.priorityClassName</code></td>
 <td>Pod's priority class name (default: "")</td>
 <td><code>""</code></td>
@@ -2280,6 +2328,11 @@ This chart is a simple packaging of templates that will optionally create ceph-c
 <td><code>drivers.nvmeof.controllerPlugin.hostNetwork</code></td>
 <td>Flag to use host network for the controller plugin (default: false)</td>
 <td><code>false</code></td>
+</tr>
+<tr>
+<td><code>drivers.nvmeof.controllerPlugin.podResources</code></td>
+<td>Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})</td>
+<td><code>{}</code></td>
 </tr>
 <tr>
 <td><code>drivers.nvmeof.controllerPlugin.privileged</code></td>
@@ -2412,6 +2465,11 @@ This chart is a simple packaging of templates that will optionally create ceph-c
 <td><code>{}</code></td>
 </tr>
 <tr>
+<td><code>drivers.nvmeof.nodePlugin.podResources</code></td>
+<td>Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})</td>
+<td><code>{}</code></td>
+</tr>
+<tr>
 <td><code>drivers.nvmeof.nodePlugin.priorityClassName</code></td>
 <td>Pod's priority class name (default: "")</td>
 <td><code>""</code></td>
@@ -2485,6 +2543,11 @@ This chart is a simple packaging of templates that will optionally create ceph-c
 <td><code>drivers.rbd.controllerPlugin.hostNetwork</code></td>
 <td>Flag to use host network for the controller plugin (default: false)</td>
 <td><code>false</code></td>
+</tr>
+<tr>
+<td><code>drivers.rbd.controllerPlugin.podResources</code></td>
+<td>Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})</td>
+<td><code>{}</code></td>
 </tr>
 <tr>
 <td><code>drivers.rbd.controllerPlugin.privileged</code></td>
@@ -2617,6 +2680,11 @@ This chart is a simple packaging of templates that will optionally create ceph-c
 <td><code>{}</code></td>
 </tr>
 <tr>
+<td><code>drivers.rbd.nodePlugin.podResources</code></td>
+<td>Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})</td>
+<td><code>{}</code></td>
+</tr>
+<tr>
 <td><code>drivers.rbd.nodePlugin.priorityClassName</code></td>
 <td>Pod's priority class name (default: "")</td>
 <td><code>""</code></td>
@@ -2725,6 +2793,11 @@ This chart is a simple packaging of templates that will optionally create ceph-c
 <td><code>operatorConfig.driverSpecDefaults.controllerPlugin.imagePullPolicy</code></td>
 <td>Image pull policy (default: "IfNotPresent")</td>
 <td><code>"IfNotPresent"</code></td>
+</tr>
+<tr>
+<td><code>operatorConfig.driverSpecDefaults.controllerPlugin.podResources</code></td>
+<td>Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})</td>
+<td><code>{}</code></td>
 </tr>
 <tr>
 <td><code>operatorConfig.driverSpecDefaults.controllerPlugin.privileged</code></td>
@@ -2849,6 +2922,11 @@ This chart is a simple packaging of templates that will optionally create ceph-c
 <tr>
 <td><code>operatorConfig.driverSpecDefaults.nodePlugin.labels</code></td>
 <td>Custom labels for the pod (default: {})</td>
+<td><code>{}</code></td>
+</tr>
+<tr>
+<td><code>operatorConfig.driverSpecDefaults.nodePlugin.podResources</code></td>
+<td>Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})</td>
 <td><code>{}</code></td>
 </tr>
 <tr>
