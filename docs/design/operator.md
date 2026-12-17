@@ -33,8 +33,11 @@ version in use.
   - Own-namespace: the operator manages a single Ceph-CSI driver in the current
     namespace where operator is deployed.
   - Multi-namespace: the operator manages Ceph-CSI drivers in user-specified
-    namespaces.
-  - All-namespaces: the operator manages Ceph-CSI drivers in all namespaces.
+    namespaces, configured via the `WATCH_NAMESPACE` environment variable as a
+    comma-separated list. The operator's own namespace is always watched.
+
+Watching all namespaces of the cluster is not supported; the operator watches
+a fixed list of namespaces.
 
 ## Development Methods
 
@@ -254,7 +257,9 @@ RBD, NFS and NVMe-oF CSI drivers within namespaces.
 - Best practice dictates only a single instance of RBD/NVMe-oF/NFS/CephFS
   drivers should be created in a single namespace. If there is a need to deploy
   a second instance of a driver of a similar type, it should be deployed in a
-  different namespace.
+  different namespace. That namespace must be listed in the operator's
+  `WATCH_NAMESPACE` environment variable, otherwise the Driver CR is not
+  reconciled.
 - Each CSI driver must have a unique name across all namespaces.
 
 ```yaml

@@ -19,7 +19,7 @@ controllerManager:
     env:
       # -- Prefix for CSI service account names created by the operator (default: "ceph-csi-operator-")
       csiServiceAccountPrefix: ceph-csi-operator-
-      # -- Namespace to watch for resources, empty for all namespaces (default: "")
+      # -- Comma-separated list of extra namespaces to watch for Driver and related resources, in addition to the operator's own namespace (default: "")
       watchNamespace: ""
     # Container image configuration for the manager
     image:

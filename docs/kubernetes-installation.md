@@ -29,6 +29,7 @@
     - [4.1 Deploy the RBD Driver](#41-deploy-the-rbd-driver)
     - [4.2 Deploy the CephFS Driver](#42-deploy-the-cephfs-driver)
     - [4.3 Deploy the Ceph-NFS Driver](#43-deploy-the-ceph-nfs-driver)
+    - [4.4 Deploying Drivers in Another Namespace](#44-deploying-drivers-in-another-namespace)
   - [5. Verify Installation](#5-verify-installation)
   - [6. Create CephConnection](#6-create-cephconnection)
   - [7. Create ClientProfile](#7-create-clientprofile)
@@ -123,7 +124,10 @@ This creates the Custom Resource Definitions: `CephConnection`, `ClientProfile`,
 
 #### Step 2: Create RBAC Resources
 
-Create RBAC resources in the namespace where you plan to install the Ceph-CSI drivers:
+Create the RBAC resources for the CSI drivers. In the default
+setup the drivers run in the operator's namespace, where this command creates
+them. To deploy drivers in another namespace, see
+[4.4 Deploying Drivers in Another Namespace](#44-deploying-drivers-in-another-namespace):
 
 ```console
 kubectl create -f deploy/multifile/csi-rbac.yaml -n ceph-csi-operator-system
@@ -278,6 +282,30 @@ metadata:
   namespace: ceph-csi-operator-system
 ' | kubectl create -f -
 ```
+
+### 4.4 Deploying Drivers in Another Namespace
+
+By default the operator watches for Driver, CephConnection and ClientProfile
+resources in its own namespace only. Resources created in other namespaces are
+ignored. The OperatorConfig must always be in the operator's namespace.
+
+To deploy a driver in another namespace, add that namespace to the
+`WATCH_NAMESPACE` environment variable of the operator deployment. This
+restarts the operator. Several namespaces can be listed as a comma-separated
+value, watching all namespaces of the cluster is not supported, and the
+example Driver CRs above work unchanged except for `metadata.namespace`:
+
+```console
+kubectl set env deployment/ceph-csi-operator-controller-manager \
+  -n ceph-csi-operator-system WATCH_NAMESPACE=<driver-namespace>
+```
+
+The driver pods also need their service accounts and RBAC in the driver
+namespace; the installers in section 2 create them only in the operator's
+namespace. The ceph-csi-drivers Helm chart creates them in its release
+namespace, or apply `deploy/multifile/csi-rbac.yaml` with the namespace
+replaced and add ClusterRoleBindings that bind the driver namespace's
+service accounts to the driver ClusterRoles.
 
 ---
 
