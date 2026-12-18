@@ -175,7 +175,7 @@ kubectl create -f deploy/all-in-one/install-openshift.yaml
 
 This creates:
 - All operator components (CRDs, RBAC, deployment)
-- SecurityContextConstraint (`ceph-csi-scc`) with necessary host-level permissions
+- SecurityContextConstraint (`ceph-csi-operator-ceph-csi-scc`) with necessary host-level permissions
 - ClusterRole to use the SCC
 - ClusterRoleBindings for all CSI service accounts (RBD, CephFS, NFS, NVMe-oF)
 
@@ -201,7 +201,7 @@ oc get scc | grep ceph-csi
 Expected output:
 
 ```text
-ceph-csi-scc   false   []        RunAsAny   RunAsAny   RunAsAny   RunAsAny   <none>     false
+ceph-csi-operator-ceph-csi-scc   false   []        RunAsAny   RunAsAny   RunAsAny   RunAsAny   <none>     false
 ```
 
 ### 3.2 Multi-File Installation
