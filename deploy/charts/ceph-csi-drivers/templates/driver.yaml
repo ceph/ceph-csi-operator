@@ -2,6 +2,7 @@
 {{- range  $driver := .Values.drivers -}}
 {{- if  $driver.enabled }}
 {{- $normalizedDriverName := include "normalizeDriverName" $driver.name }}
+{{- $driverLog := mergeOverwrite (deepCopy ($root.Values.operatorConfig.driverSpecDefaults.log | default dict)) ($driver.log | default dict) }}
 ---
 apiVersion: csi.ceph.io/v1
 kind: Driver
@@ -11,14 +12,14 @@ metadata:
 spec:
   {{- if $driver.log }}
   log:
-    verbosity: {{ $driver.log.verbosity }}
-    {{- if and $driver.log.rotation (ne $driver.log.rotation.enabled false) }}
+    verbosity: {{ $driverLog.verbosity }}
+    {{- if and $driverLog.rotation (ne $driverLog.rotation.enabled false) }}
     rotation:
-      maxFiles: {{ $driver.log.rotation.maxFiles }}
-      maxLogSize: {{ $driver.log.rotation.maxLogSize }}
-      periodicity: {{ $driver.log.rotation.periodicity }}
-      {{- if $driver.log.rotation.logHostPath }}
-      logHostPath: {{ $driver.log.rotation.logHostPath }}
+      maxFiles: {{ $driverLog.rotation.maxFiles }}
+      maxLogSize: {{ $driverLog.rotation.maxLogSize }}
+      periodicity: {{ $driverLog.rotation.periodicity }}
+      {{- if $driverLog.rotation.logHostPath }}
+      logHostPath: {{ $driverLog.rotation.logHostPath }}
       {{- end }}
     {{- end }}
   {{- end }}
