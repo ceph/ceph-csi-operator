@@ -65,6 +65,25 @@ This will create ClusterRoleBindings in the driver namespace that bind the drive
 
 ## Configuration
 
+### Driver log settings and tolerations
+
+Drivers inherit log settings and node and controller plugin tolerations from
+`OperatorConfig.spec.driverSpecDefaults` when the corresponding driver settings
+are omitted. Set `operatorConfig.driverSpecDefaults` in the chart to configure
+these defaults for all drivers. With `operatorConfig.create: false`, the
+operator reads inherited settings from the existing OperatorConfig.
+
+Set `drivers.<type>.log` to override log settings for a driver. Helm fills in
+any unspecified log fields from the chart's `operatorConfig.driverSpecDefaults.log`
+values. Use `rotation.enabled: false` to disable rotation and `verbosity: 0`
+to select the default verbosity explicitly.
+
+Set `drivers.<type>.nodePlugin.tolerations` or
+`drivers.<type>.controllerPlugin.tolerations` to replace the corresponding
+toleration list. Set either list to `[]` to override the default with an empty list.
+
+### Chart values
+
 The following table lists the configurable parameters of the ceph-csi-drivers chart and their default values.
 
 {{ template "chart.valuesTable" . }}
