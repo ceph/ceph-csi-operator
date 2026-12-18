@@ -739,7 +739,6 @@ func (r *driverReconcile) reconcileControllerPluginDeployment() error {
 											utils.CsiAddressContainerArg,
 											utils.TimeoutContainerArg(grpcTimeout),
 											utils.HandleVolumeInuseErrorContainerArg,
-											utils.RecoverVolumeExpansionFailureContainerArg,
 										),
 										utils.GetExtraArgsForContainer("csi-resizer", pluginSpec.ContainerExtraArgs)...,
 									),
