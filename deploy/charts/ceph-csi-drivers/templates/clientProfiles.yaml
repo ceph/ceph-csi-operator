@@ -47,11 +47,13 @@ spec:
     {{- end }}
   {{- end }}
   {{- if $clientProfile.rbd }}
-  rbd:
+  {{- $rbdSecrets := $clientProfile.rbd.cephCsiSecrets }}
+  {{- $hasRbdSecrets := and $rbdSecrets (or (and $rbdSecrets.controllerPublishSecret $rbdSecrets.controllerPublishSecret.name) (and $rbdSecrets.nodePublishSecret $rbdSecrets.nodePublishSecret.name)) }}
+  rbd:{{ if not (or $clientProfile.rbd.radosNamespace $hasRbdSecrets) }} {}{{ end }}
     {{- if $clientProfile.rbd.radosNamespace }}
     radosNamespace: {{ $clientProfile.rbd.radosNamespace }}
     {{- end }}
-    {{- if and $clientProfile.rbd.cephCsiSecrets (or (and $clientProfile.rbd.cephCsiSecrets.controllerPublishSecret $clientProfile.rbd.cephCsiSecrets.controllerPublishSecret.name) (and $clientProfile.rbd.cephCsiSecrets.nodePublishSecret $clientProfile.rbd.cephCsiSecrets.nodePublishSecret.name)) }}
+    {{- if $hasRbdSecrets }}
     cephCsiSecrets:
       {{- if and $clientProfile.rbd.cephCsiSecrets.controllerPublishSecret $clientProfile.rbd.cephCsiSecrets.controllerPublishSecret.name }}
       controllerPublishSecret:
@@ -70,11 +72,13 @@ spec:
     {{- end }}
   {{- end }}
   {{- if $clientProfile.nvmeof }}
-  nvmeof:
+  {{- $nvmeofSecrets := $clientProfile.nvmeof.cephCsiSecrets }}
+  {{- $hasNvmeofSecrets := and $nvmeofSecrets (or (and $nvmeofSecrets.controllerPublishSecret $nvmeofSecrets.controllerPublishSecret.name) (and $nvmeofSecrets.nodePublishSecret $nvmeofSecrets.nodePublishSecret.name)) }}
+  nvmeof:{{ if not (or $clientProfile.nvmeof.radosNamespace $hasNvmeofSecrets) }} {}{{ end }}
     {{- if $clientProfile.nvmeof.radosNamespace }}
     radosNamespace: {{ $clientProfile.nvmeof.radosNamespace }}
     {{- end }}
-    {{- if and $clientProfile.nvmeof.cephCsiSecrets (or (and $clientProfile.nvmeof.cephCsiSecrets.controllerPublishSecret $clientProfile.nvmeof.cephCsiSecrets.controllerPublishSecret.name) (and $clientProfile.nvmeof.cephCsiSecrets.nodePublishSecret $clientProfile.nvmeof.cephCsiSecrets.nodePublishSecret.name)) }}
+    {{- if $hasNvmeofSecrets }}
     cephCsiSecrets:
       {{- if and $clientProfile.nvmeof.cephCsiSecrets.controllerPublishSecret $clientProfile.nvmeof.cephCsiSecrets.controllerPublishSecret.name }}
       controllerPublishSecret:
