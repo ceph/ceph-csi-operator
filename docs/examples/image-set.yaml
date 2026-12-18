@@ -1,0 +1,16 @@
+# Optional. Image overrides, used when a Driver or the OperatorConfig sets
+# imageSet to this name. Empty values keep the built-in images.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ceph-csi-operator-image-set
+  namespace: ceph-csi-operator-system
+data:
+  provisioner: ""
+  attacher: ""
+  resizer: ""
+  snapshotter: ""
+  registrar: ""
+  snapshot-metadata: ""
+  plugin: ""
+  addons: ""

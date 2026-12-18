@@ -1,0 +1,15 @@
+# Optional. RBD driver with CSI-Addons and fencing. Apply it instead of
+# driver.yaml.
+# Requires the CSI-Addons controller:
+# https://github.com/csi-addons/kubernetes-csi-addons
+# Fencing also requires a controller-publish secret, set in the StorageClass
+# or in the ClientProfile rbd.cephCsiSecrets.
+# On Rook, add these two fields to Rook's RBD Driver instead.
+apiVersion: csi.ceph.io/v1
+kind: Driver
+metadata:
+  name: rbd.csi.ceph.com
+  namespace: ceph-csi-operator-system
+spec:
+  deployCsiAddons: true
+  enableFencing: true
