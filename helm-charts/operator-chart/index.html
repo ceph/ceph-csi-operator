@@ -1120,6 +1120,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#watching-namespaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Watching namespaces
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1578,6 +1589,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#watching-namespaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Watching namespaces
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1682,6 +1704,28 @@ Edit the corresponding *.gotmpl.md file instead
 * A ClusterRole (<code>ceph-csi-operator-scc-user</code>) that allows using the SCC
 * ClusterRoleBindings that bind all CSI service accounts to the SCC ClusterRole</p>
 <p><strong>Note:</strong> When deploying drivers on OpenShift, you must also enable OpenShift support in the drivers chart. See the <a href="../drivers-chart/#openshift-installation">drivers chart documentation</a> for details.</p>
+<h3 id="watching-namespaces"><strong>Watching namespaces</strong><a class="headerlink" href="#watching-namespaces" title="Permanent link">&para;</a></h3>
+<p>By default the operator watches for Driver, CephConnection and ClientProfile
+resources in its own namespace only. Resources created in other namespaces are
+ignored: for example, a Driver CR there is not reconciled and no CSIDriver
+object is created. The OperatorConfig must always be in the operator's
+namespace.</p>
+<p>To manage drivers in other namespaces, set
+<code>controllerManager.manager.env.watchNamespace</code> to a comma-separated list of
+those namespaces (the operator's own namespace is always watched):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="go">helm install ceph-csi-operator --create-namespace --namespace ceph-csi-operator-system \</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="go">  --set controllerManager.manager.env.watchNamespace=&lt;driver-namespace&gt; \</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="go">  ceph-csi-operator/ceph-csi-operator</span>
+</code></pre></div>
+<p>For an existing installation, or to list several namespaces (escape the comma,
+and don't add spaces or a trailing comma):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="go">helm upgrade ceph-csi-operator ceph-csi-operator/ceph-csi-operator \</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="go">  --namespace ceph-csi-operator-system --reuse-values \</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="go">  --version &lt;installed-version&gt; \</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="go">  --set 'controllerManager.manager.env.watchNamespace=ns1\,ns2'</span>
+</code></pre></div>
+<p>Watching all namespaces of the cluster is not supported; each namespace must
+be listed explicitly.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <p>The following table lists the configurable parameters of the ceph-csi-operator chart and their default values.</p>
 <table>
@@ -1720,7 +1764,7 @@ Edit the corresponding *.gotmpl.md file instead
 </tr>
 <tr>
 <td><code>controllerManager.manager.env.watchNamespace</code></td>
-<td>Namespace to watch for resources, empty for all namespaces (default: "")</td>
+<td>Comma-separated list of extra namespaces to watch for Driver and related resources, in addition to the operator's own namespace (default: "")</td>
 <td><code>""</code></td>
 </tr>
 <tr>
@@ -1832,15 +1876,15 @@ Edit the corresponding *.gotmpl.md file instead
 <li>Copy the image to your K8s cluster, such as with the <code>docker save</code> then the <code>docker load</code> commands</li>
 <li>Install the helm chart:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="go">cd deploy/charts/ceph-csi-operator</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="go">helm install --create-namespace --namespace ceph-csi-operator-system ceph-csi-operator .</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="go">cd deploy/charts/ceph-csi-operator</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="go">helm install --create-namespace --namespace ceph-csi-operator-system ceph-csi-operator .</span>
 </code></pre></div>
 <h2 id="uninstalling-the-chart">Uninstalling the Chart<a class="headerlink" href="#uninstalling-the-chart" title="Permanent link">&para;</a></h2>
 <p>To see the currently installed ceph-csi-operator chart:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="go">helm ls --namespace ceph-csi-operator-system</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="go">helm ls --namespace ceph-csi-operator-system</span>
 </code></pre></div>
 <p>To uninstall/delete the <code>ceph-csi-operator</code> deployment:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="go">helm delete --namespace ceph-csi-operator-system ceph-csi-operator</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="go">helm delete --namespace ceph-csi-operator-system ceph-csi-operator</span>
 </code></pre></div>
 <p>The command removes all the Kubernetes components associated with the chart and deletes the release.</p>
 

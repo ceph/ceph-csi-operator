@@ -1752,9 +1752,11 @@ version in use.</p>
 <li>Own-namespace: the operator manages a single Ceph-CSI driver in the current
     namespace where operator is deployed.</li>
 <li>Multi-namespace: the operator manages Ceph-CSI drivers in user-specified
-    namespaces.</li>
-<li>All-namespaces: the operator manages Ceph-CSI drivers in all namespaces.</li>
+    namespaces, configured via the <code>WATCH_NAMESPACE</code> environment variable as a
+    comma-separated list. The operator's own namespace is always watched.</li>
 </ul>
+<p>Watching all namespaces of the cluster is not supported; the operator watches
+a fixed list of namespaces.</p>
 <h2 id="development-methods">Development Methods<a class="headerlink" href="#development-methods" title="Permanent link">&para;</a></h2>
 <p>Use kubebuilder framework which is highly used in operator development,
 following Kubernetes best practices for controllers and operators</p>
@@ -1968,7 +1970,9 @@ RBD, NFS and NVMe-oF CSI drivers within namespaces.</p>
 <li>Best practice dictates only a single instance of RBD/NVMe-oF/NFS/CephFS
   drivers should be created in a single namespace. If there is a need to deploy
   a second instance of a driver of a similar type, it should be deployed in a
-  different namespace.</li>
+  different namespace. That namespace must be listed in the operator's
+  <code>WATCH_NAMESPACE</code> environment variable, otherwise the Driver CR is not
+  reconciled.</li>
 <li>Each CSI driver must have a unique name across all namespaces.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nn">---</span>

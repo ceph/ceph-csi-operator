@@ -1666,6 +1666,12 @@ This chart is a simple packaging of templates that will optionally create ceph-c
 <ul>
 <li>Kubernetes 1.32+</li>
 <li>Helm 3.x</li>
+<li>The Ceph-CSI operator, configured to watch the release namespace of this
+  chart. By default the operator watches only its own namespace; Driver CRs
+  created in any other namespace are not reconciled. When installing this
+  chart into a namespace other than the operator's, set the operator's
+  <code>controllerManager.manager.env.watchNamespace</code> value to that namespace (see
+  the <a href="../operator-chart/#watching-namespaces">operator chart documentation</a>).</li>
 </ul>
 <p>See the <a href="https://helm.sh/docs/topics/version_skew/">Helm support matrix</a> for more details.</p>
 <h2 id="installing">Installing<a class="headerlink" href="#installing" title="Permanent link">&para;</a></h2>
@@ -1693,6 +1699,10 @@ This chart is a simple packaging of templates that will optionally create ceph-c
 * The <code>sccClusterRoleName</code> must match the ClusterRole created by the operator chart (format: <code>&lt;operator-release-name&gt;-scc-user</code>)
 * If you used a custom release name for the operator (e.g., <code>my-operator</code>), set <code>sccClusterRoleName=my-operator-scc-user</code></p>
 <p>This will create ClusterRoleBindings in the driver namespace that bind the driver service accounts to the SCC ClusterRole created by the operator chart.</p>
+<p><strong>Note:</strong> The operator only reads the OperatorConfig from its own namespace.
+This chart creates the OperatorConfig in <code>operatorConfig.namespace</code>; with the
+default empty value it is created in the release namespace, where the operator
+ignores it. Set the value to the operator's namespace explicitly.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <p>The following table lists the configurable parameters of the ceph-csi-drivers chart and their default values.</p>
 <table>
