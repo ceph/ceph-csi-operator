@@ -32,4 +32,4 @@ patches:
 images:
 - name: controller
   newName: quay.io/cephcsi/ceph-csi-operator
-  newTag: v1.1.0
+  newTag: v1.1.2
