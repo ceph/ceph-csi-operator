@@ -2,6 +2,16 @@ apiVersion: v1
 entries:
   ceph-csi-drivers:
   - apiVersion: v2
+    appVersion: v1.1.2
+    created: "2026-12-19T03:06:53.245482885Z"
+    description: A Helm chart for Ceph CSI drivers
+    digest: 32f46e1c1c404f7abf007f83b78f028f0f2f55230680976a1885039a87245812
+    name: ceph-csi-drivers
+    type: application
+    urls:
+    - https://github.com/ceph/ceph-csi-operator/releases/download/v1.1.2/ceph-csi-drivers-1.1.2.tgz
+    version: 1.1.2
+  - apiVersion: v2
     appVersion: v1.1.1
     created: "2026-12-18T11:47:37.793380426Z"
     description: A Helm chart for Ceph CSI drivers
@@ -133,6 +143,16 @@ entries:
     version: 0.3.0
   ceph-csi-operator:
   - apiVersion: v2
+    appVersion: v1.1.2
+    created: "2026-12-19T03:06:53.448637289Z"
+    description: A Helm chart to distribute the project ceph-csi-operator
+    digest: 7bfc2ecf833db7983a47a5470cdcdfbff632c032fbd3cb3fbcf6fcb701a65fa0
+    name: ceph-csi-operator
+    type: application
+    urls:
+    - https://github.com/ceph/ceph-csi-operator/releases/download/v1.1.2/ceph-csi-operator-1.1.2.tgz
+    version: 1.1.2
+  - apiVersion: v2
     appVersion: v1.1.1
     created: "2026-12-18T11:47:37.97712201Z"
     description: A Helm chart to distribute the project ceph-csi-operator
@@ -262,4 +282,4 @@ entries:
     urls:
     - https://github.com/ceph/ceph-csi-operator/releases/download/ceph-csi-operator-0.3.0/ceph-csi-operator-0.3.0.tgz
     version: 0.3.0
-generated: "2026-12-18T11:47:37.977279207Z"
+generated: "2026-12-19T03:06:53.44889453Z"
