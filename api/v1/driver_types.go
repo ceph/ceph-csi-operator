@@ -141,6 +141,10 @@ type PodCommonSpec struct {
 	//+kubebuilder:validation:Optional
 	//+kubebuilder:validation:XValidation:rule="!has(self.claims)",message="claims may not be set for pod-level resources"
 	PodResources *corev1.ResourceRequirements `json:"podResources,omitempty"`
+
+	// ExtraInitContainers defines additional init containers to be added to the pod
+	//+kubebuilder:validation:Optional
+	ExtraInitContainers []corev1.Container `json:"extraInitContainers,omitempty"`
 }
 
 type NodePluginResourcesSpec struct {
