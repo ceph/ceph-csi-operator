@@ -8,6 +8,10 @@ inputs:
   logPrefix:
     description: "Prefix for log artifact names (e.g., helm, yaml, yaml-upgrade)"
     required: true
+  skip:
+    description: "Regular expression of ginkgo specs to skip"
+    required: false
+    default: '\[Disruptive\]|Generic Ephemeral-volume|Pre-provisioned VolumeGroupSnapshot'
 
 runs:
   using: "composite"
@@ -70,7 +74,7 @@ runs:
           --vv \
           -p \
           -focus='External.Storage.*${{ inputs.driverType }}.csi.ceph.com' \
-          -skip='\[Disruptive\]|Generic Ephemeral-volume|Pre-provisioned VolumeGroupSnapshot' \
+          -skip='${{ inputs.skip }}' \
           --label-filter='!/Feature:/ || /Feature:(VolumeSnapshotDataSource|VolumeGroupSnapshotDataSource|volumegroupsnapshot|SELinuxMountReadWriteOncePodOnly)/' \
           ./kubernetes/test/bin/e2e.test \
           -- \
