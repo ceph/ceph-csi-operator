@@ -4984,7 +4984,7 @@ spec:
                         type: object
                       enableSeLinuxHostMount:
                         description: Control the host mount of /etc/selinux for csi
-                          plugin pods. Defaults to false
+                          plugin pods. Defaults to true
                         type: boolean
                       imagePullPolicy:
                         description: To indicate the image pull policy to be applied

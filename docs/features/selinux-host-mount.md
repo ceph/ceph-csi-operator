@@ -3,7 +3,8 @@
 On nodes where SELinux is in enforcing mode (for example OpenShift/RHCOS, or
 RHEL and Fedora hosts with SELinux enforcing), the node plugin needs access to
 the host's SELinux configuration. Enable it with the `enableSeLinuxHostMount`
-field of the node plugin spec. It defaults to `false`.
+field of the node plugin spec. It defaults to `true` (NOTE: in older operator
+versions, the default was `false`).
 
 ## What the setting does
 
@@ -15,11 +16,18 @@ every driver type.
 
 ## Why it is needed
 
-The operator always creates the `CSIDriver` object with `seLinuxMount: true`.
-For volumes where the kubelet applies the SELinux label at mount time (see the
-Kubernetes `SELinuxMountReadWriteOncePod` and `SELinuxMount` feature gates),
-the kubelet then passes a `context=...` mount option to the node plugin
-instead of relabeling the volume contents itself.
+By default the operator creates the `CSIDriver` object with
+`seLinuxMount: true`.  For volumes where the kubelet applies the SELinux
+label at mount time (see the Kubernetes SELinuxMountReadWriteOncePod`
+and `SELinuxMount` feature gates), kubelet passes a `context=...` mount
+option to the node plugin, and the volume is mounted with the label
+applied to all inodes.
+
+When `enableSeLinuxHostMount` is `false`, the operator creates the `CSIDriver`
+object with `seLinuxMount: false` which indicates to the kubelet that the
+plugin does not support the 'context=' mount option.  kubelet then must
+recursively relabel the volume contents itself before the node plugin
+mounts the volume.
 
 The `mount` command in the plugin container only honors `context=` when
 libselinux reports SELinux as enabled, and libselinux needs
