@@ -166,6 +166,8 @@ operatorConfig:
       containerExtraArgs: {}
       # -- Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})
       podResources: {}
+      # -- Additional init containers to be added to the node plugin pod (default: [])
+      extraInitContainers: []
     # Controller Plugin Configuration
     controllerPlugin:
       # -- Flag to use host network for the controller plugin (default: false)
@@ -186,6 +188,8 @@ operatorConfig:
       containerExtraArgs: {}
       # -- Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})
       podResources: {}
+      # -- Additional init containers to be added to the controller plugin pod (default: [])
+      extraInitContainers: []
       # -- Affinity settings for the pod (default: {})
       affinity: {}
       # -- Image pull policy (default: "IfNotPresent")
@@ -281,6 +285,8 @@ drivers:
       containerExtraArgs: {}
       # -- Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})
       podResources: {}
+      # -- Additional init containers to be added to the node plugin pod (default: [])
+      extraInitContainers: []
     # Controller Plugin Configuration
     controllerPlugin:
       # -- Flag to use host network for the controller plugin (default: false)
@@ -301,6 +307,8 @@ drivers:
       containerExtraArgs: {}
       # -- Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})
       podResources: {}
+      # -- Additional init containers to be added to the controller plugin pod (default: [])
+      extraInitContainers: []
     # -- List of StorageClass resources to create for this driver (default: [])
     # For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/rbd/storageclass.yaml>
     storageClasses: []
@@ -436,6 +444,8 @@ drivers:
       containerExtraArgs: {}
       # -- Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})
       podResources: {}
+      # -- Additional init containers to be added to the node plugin pod (default: [])
+      extraInitContainers: []
     # Controller Plugin Configuration
     controllerPlugin:
       # -- Flag to use host network for the controller plugin (default: false)
@@ -456,6 +466,8 @@ drivers:
       containerExtraArgs: {}
       # -- Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})
       podResources: {}
+      # -- Additional init containers to be added to the controller plugin pod (default: [])
+      extraInitContainers: []
     # -- List of StorageClass resources to create for this driver (default: [])
     # NVMe-oF is backed by RBD; for all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/rbd/storageclass.yaml>
     storageClasses: []
@@ -591,6 +603,8 @@ drivers:
       containerExtraArgs: {}
       # -- Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})
       podResources: {}
+      # -- Additional init containers to be added to the node plugin pod (default: [])
+      extraInitContainers: []
     # Controller Plugin Configuration
     controllerPlugin:
       # -- Flag to use host network for the controller plugin (default: false)
@@ -611,6 +625,8 @@ drivers:
       containerExtraArgs: {}
       # -- Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})
       podResources: {}
+      # -- Additional init containers to be added to the controller plugin pod (default: [])
+      extraInitContainers: []
     # -- List of StorageClass resources to create for this driver (default: [])
     # For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/cephfs/storageclass.yaml>
     storageClasses: []
@@ -745,6 +761,8 @@ drivers:
       containerExtraArgs: {}
       # -- Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})
       podResources: {}
+      # -- Additional init containers to be added to the node plugin pod (default: [])
+      extraInitContainers: []
     # Controller Plugin Configuration
     controllerPlugin:
       # -- Flag to use host network for the controller plugin (default: false)
@@ -765,6 +783,8 @@ drivers:
       containerExtraArgs: {}
       # -- Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})
       podResources: {}
+      # -- Additional init containers to be added to the controller plugin pod (default: [])
+      extraInitContainers: []
     # -- List of StorageClass resources to create for this driver (default: [])
     # For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/nfs/storageclass.yaml>
     storageClasses: []

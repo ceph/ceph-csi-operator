@@ -734,8 +734,9 @@ func (r *driverReconcile) reconcileControllerPluginDeployment() error {
 						}
 						return corev1.DNSClusterFirst
 					}),
-					Affinity:    getControllerPluginPodAffinity(pluginSpec, &appSelector),
-					Tolerations: pluginSpec.Tolerations,
+					Affinity:       getControllerPluginPodAffinity(pluginSpec, &appSelector),
+					Tolerations:    pluginSpec.Tolerations,
+					InitContainers: pluginSpec.ExtraInitContainers,
 					Containers: utils.Call(func() []corev1.Container {
 						containers := []corev1.Container{
 							// Plugin Container
@@ -1573,9 +1574,10 @@ func (r *driverReconcile) reconcileNodePluginDaemonSet() error {
 					HostPID:            r.isRbdOrNvemofDriver(),
 					// to use e.g. Rook orchestrated cluster, and mons' FQDN is
 					// resolved through k8s service, set dns policy to cluster first
-					DNSPolicy:   corev1.DNSClusterFirstWithHostNet,
-					Tolerations: pluginSpec.Tolerations,
-					Affinity:    pluginSpec.Affinity,
+					DNSPolicy:      corev1.DNSClusterFirstWithHostNet,
+					Tolerations:    pluginSpec.Tolerations,
+					Affinity:       pluginSpec.Affinity,
+					InitContainers: pluginSpec.ExtraInitContainers,
 					Containers: utils.Call(func() []corev1.Container {
 						containers := []corev1.Container{
 							// Node Plugin Container
@@ -2102,6 +2104,9 @@ func mergeDriverSpecs(dest, src *csiv1.DriverSpec) {
 			if dest.ContainerExtraArgs == nil {
 				dest.ContainerExtraArgs = src.ContainerExtraArgs
 			}
+			if dest.ExtraInitContainers == nil {
+				dest.ExtraInitContainers = src.ExtraInitContainers
+			}
 		}
 	}
 	if src.ControllerPlugin != nil {
@@ -2171,6 +2176,9 @@ func mergeDriverSpecs(dest, src *csiv1.DriverSpec) {
 			}
 			if dest.ContainerExtraArgs == nil {
 				dest.ContainerExtraArgs = src.ContainerExtraArgs
+			}
+			if dest.ExtraInitContainers == nil {
+				dest.ExtraInitContainers = src.ExtraInitContainers
 			}
 		}
 	}

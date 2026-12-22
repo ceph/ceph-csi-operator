@@ -119,6 +119,10 @@ spec:
     containerExtraArgs:
       {{- toYaml $driver.nodePlugin.containerExtraArgs | nindent 6 }}
     {{- end }}
+    {{- if $driver.nodePlugin.extraInitContainers }}
+    extraInitContainers:
+      {{- toYaml $driver.nodePlugin.extraInitContainers | nindent 6 }}
+    {{- end }}
   {{- end }}
   # Controller Plugin Configuration
   controllerPlugin:
@@ -165,6 +169,10 @@ spec:
     {{- if $driver.controllerPlugin.containerExtraArgs }}
     containerExtraArgs:
       {{- toYaml $driver.controllerPlugin.containerExtraArgs | nindent 6 }}
+    {{- end }}
+    {{- if $driver.controllerPlugin.extraInitContainers }}
+    extraInitContainers:
+      {{- toYaml $driver.controllerPlugin.extraInitContainers | nindent 6 }}
     {{- end }}
   {{- end }}
 {{- end }}
