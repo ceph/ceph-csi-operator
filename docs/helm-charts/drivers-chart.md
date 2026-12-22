@@ -77,6 +77,32 @@ ignores it. Set the value to the operator's namespace explicitly.
 
 ## Configuration
 
+### Driver defaults and overrides
+
+Drivers inherit omitted settings from `OperatorConfig.spec.driverSpecDefaults`.
+Set `operatorConfig.driverSpecDefaults` in the chart to configure shared defaults.
+With `operatorConfig.create: false`, the operator reads inherited settings from
+the existing OperatorConfig.
+
+Use the commented examples in `values.yaml` to set a value for a specific
+driver. For example, `drivers.rbd.deployCsiAddons: false` disables CSI Addons
+for RBD even when the operator default is `true`.
+
+NFS now inherits the snapshot policy too. Set
+`drivers.nfs.snapshotPolicy: volumeSnapshot` to retain the previous chart behavior
+when the operator default is `none`.
+
+Set `drivers.<type>.log` to override log settings for a driver. Helm fills in
+any unspecified log fields from the chart's `operatorConfig.driverSpecDefaults.log`
+values. Use `rotation.enabled: false` to disable rotation and `verbosity: 0`
+to select the default verbosity explicitly.
+
+Set `drivers.<type>.nodePlugin.tolerations` or
+`drivers.<type>.controllerPlugin.tolerations` to replace the corresponding
+toleration list. Set either list to `[]` to override the default with an empty list.
+
+### Chart values
+
 The following table lists the configurable parameters of the ceph-csi-drivers chart and their default values.
 
 | Parameter | Description | Default |
@@ -112,175 +138,26 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `clientProfiles[0].rbd.cephCsiSecrets.nodePublishSecret.name` | Name of the node publish secret (default: "") | `""` |
 | `clientProfiles[0].rbd.cephCsiSecrets.nodePublishSecret.namespace` | Namespace of the node publish secret (default: "") | `""` |
 | `clientProfiles[0].rbd.radosNamespace` | Namespace for RADOS block devices (default: "") | `""` |
-| `drivers.cephfs.attachRequired` | Flag indicating whether attachment is required (default: true) | `true` |
-| `drivers.cephfs.cephFsClientType` | CephFS client type (options: autodetect, kernel) (default: "kernel") | `"kernel"` |
-| `drivers.cephfs.cephcsiImageVariant` | Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "") For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images. | `""` |
-| `drivers.cephfs.clusterName` | Cluster name identifier (default: "") | `""` |
-| `drivers.cephfs.controllerPlugin.containerExtraArgs` | Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {}) | `{}` |
-| `drivers.cephfs.controllerPlugin.deploymentStrategy` | Deployment strategy for the controller plugin (default: {}) | `{}` |
-| `drivers.cephfs.controllerPlugin.hostNetwork` | Flag to use host network for the controller plugin (default: false) | `false` |
-| `drivers.cephfs.controllerPlugin.podResources` | Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {}) | `{}` |
-| `drivers.cephfs.controllerPlugin.privileged` | Flag to indicate if the container should be privileged (default: false) Set to true on SELinux-enforcing hosts (e.g. OpenShift) when log rotation writes to a hostPath volume (see log.rotation.enabled/logHostPath). | `false` |
-| `drivers.cephfs.controllerPlugin.replicas` | Number of replicas for the controller plugin (default: 1) | `1` |
-| `drivers.cephfs.controllerPlugin.resources` | Resource requirements for controller plugin containers (default: {}) | `{}` |
-| `drivers.cephfs.controllerPlugin.tolerations` | List of tolerations for the controller plugin (default: []) | `[]` |
-| `drivers.cephfs.deployCsiAddons` | Flag to deploy CSI Addons (default: false) | `false` |
-| `drivers.cephfs.enableFencing` | Flag to enable fencing (default: false) | `false` |
 | `drivers.cephfs.enabled` | Enable the CephFS driver (default: true) | `true` |
-| `drivers.cephfs.encryption.configMapRef.name` | Name of the ConfigMap for encryption settings (default: "") | `""` |
-| `drivers.cephfs.fsGroupPolicy` | File system group policy (e.g., "None", "ReadWriteOnceWithFSType") (default: "File") | `"File"` |
-| `drivers.cephfs.fuseMountOptions` | FUSE mount options (default: {}) | `{}` |
-| `drivers.cephfs.generateOMapInfo` | Flag to generate OMap info (default: false) | `false` |
-| `drivers.cephfs.grpcTimeout` | gRPC timeout in seconds (default: 30) | `30` |
-| `drivers.cephfs.imageSet.name` | ConfigMap reference to the image set for the driver (default: "") | `""` |
-| `drivers.cephfs.kernelMountOptions` | Kernel mount options (default: {}) | `{}` |
-| `drivers.cephfs.log.rotation.enabled` | Enable log rotation (default: true) On SELinux-enforcing hosts, combine with controllerPlugin.privileged:true when using hostPath log storage; the operator does not auto-escalate. | `true` |
-| `drivers.cephfs.log.rotation.logHostPath` | Default log directory path (default: "") HostPath prefix for rotated CSI log files. Kubernetes does not relabel hostPath volumes for SELinux, so unprivileged containers cannot write there on SELinux-enforcing hosts. | `""` |
-| `drivers.cephfs.log.rotation.maxFiles` | Maximum number of log files to keep (default: 7) | `7` |
-| `drivers.cephfs.log.rotation.maxLogSize` | Maximum size of each log file (default: "10G") | `"10G"` |
-| `drivers.cephfs.log.rotation.periodicity` | Periodicity for log rotation (options: hourly, daily, weekly, monthly) (default: "daily") | `"daily"` |
-| `drivers.cephfs.log.verbosity` | Log verbosity level (0-5) (default: 0) | `0` |
 | `drivers.cephfs.name` | CSI driver name for CephFS (default: "cephfs.csi.ceph.com") | `"cephfs.csi.ceph.com"` |
-| `drivers.cephfs.nodePlugin.affinity` | Affinity settings for the pod (default: {}) | `{}` |
-| `drivers.cephfs.nodePlugin.annotations` | Custom annotations for the pod (default: {}) | `{}` |
-| `drivers.cephfs.nodePlugin.containerExtraArgs` | Extra arguments for node plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-rbdplugin, driver-registrar, csi-addons (default: {}) | `{}` |
-| `drivers.cephfs.nodePlugin.imagePullPolicy` | Image pull policy (default: "IfNotPresent") | `"IfNotPresent"` |
-| `drivers.cephfs.nodePlugin.labels` | Custom labels for the pod (default: {}) | `{}` |
-| `drivers.cephfs.nodePlugin.podResources` | Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {}) | `{}` |
-| `drivers.cephfs.nodePlugin.priorityClassName` | Pod's priority class name (default: "") | `""` |
-| `drivers.cephfs.nodePlugin.tolerations` | List of tolerations for the pod (default: []) | `[]` |
-| `drivers.cephfs.nodePlugin.volumes` | List of volumes attached to the pod (default: []) | `[]` |
-| `drivers.cephfs.snapshotPolicy` | Snapshot policy (options: none, volumeGroupSnapshot, volumeSnapshot) (default: "volumeSnapshot") | `"volumeSnapshot"` |
 | `drivers.cephfs.storageClasses` | List of StorageClass resources to create for this driver (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/cephfs/storageclass.yaml> | `[]` |
 | `drivers.cephfs.volumeAttributesClasses` | List of VolumeAttributesClass resources to create (requires storage.k8s.io/v1 VolumeAttributesClass CRD) (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/cephfs/volumeattributesclass.yaml> | `[]` |
 | `drivers.cephfs.volumeGroupSnapshotClasses` | List of VolumeGroupSnapshotClass resources to create (requires groupsnapshot.storage.k8s.io/v1 CRD) (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/cephfs/groupsnapshotclass.yaml> | `[]` |
 | `drivers.cephfs.volumeSnapshotClasses` | List of VolumeSnapshotClass resources to create (requires snapshot.storage.k8s.io/v1 CRD) (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/cephfs/snapshotclass.yaml> | `[]` |
-| `drivers.nfs.attachRequired` | Flag indicating whether attachment is required (default: true) | `true` |
-| `drivers.nfs.cephFsClientType` | CephFS client type (options: autodetect, kernel) (default: "kernel") | `"kernel"` |
-| `drivers.nfs.cephcsiImageVariant` | Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "") For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images. | `""` |
-| `drivers.nfs.clusterName` | Cluster name identifier (default: "") | `""` |
-| `drivers.nfs.controllerPlugin.containerExtraArgs` | Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {}) | `{}` |
-| `drivers.nfs.controllerPlugin.deploymentStrategy` | Deployment strategy for the controller plugin (default: {}) | `{}` |
-| `drivers.nfs.controllerPlugin.hostNetwork` | Flag to use host network for the controller plugin (default: false) | `false` |
-| `drivers.nfs.controllerPlugin.podResources` | Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {}) | `{}` |
-| `drivers.nfs.controllerPlugin.privileged` | Flag to indicate if the container should be privileged (default: false) Set to true on SELinux-enforcing hosts (e.g. OpenShift) when log rotation writes to a hostPath volume (see log.rotation.enabled/logHostPath). | `false` |
-| `drivers.nfs.controllerPlugin.replicas` | Number of replicas for the controller plugin (default: 1) | `1` |
-| `drivers.nfs.controllerPlugin.resources` | Resource requirements for controller plugin containers (default: {}) | `{}` |
-| `drivers.nfs.controllerPlugin.tolerations` | List of tolerations for the controller plugin (default: []) | `[]` |
-| `drivers.nfs.deployCsiAddons` | Flag to deploy CSI Addons (default: false) | `false` |
-| `drivers.nfs.enableFencing` | Flag to enable fencing (default: false) | `false` |
 | `drivers.nfs.enabled` | Enable the NFS driver (default: true) | `true` |
-| `drivers.nfs.encryption.configMapRef.name` | Name of the ConfigMap for encryption settings (default: "") | `""` |
-| `drivers.nfs.fsGroupPolicy` | File system group policy (e.g., "None", "ReadWriteOnceWithFSType") (default: "File") | `"File"` |
-| `drivers.nfs.fuseMountOptions` | FUSE mount options (default: {}) | `{}` |
-| `drivers.nfs.generateOMapInfo` | Flag to generate OMap info (default: false) | `false` |
-| `drivers.nfs.grpcTimeout` | gRPC timeout in seconds (default: 30) | `30` |
-| `drivers.nfs.imageSet.name` | ConfigMap reference to the image set for the driver (default: "") | `""` |
-| `drivers.nfs.kernelMountOptions` | Kernel mount options (default: {}) | `{}` |
-| `drivers.nfs.log.rotation.enabled` | Enable log rotation (default: true) On SELinux-enforcing hosts, combine with controllerPlugin.privileged:true when using hostPath log storage; the operator does not auto-escalate. | `true` |
-| `drivers.nfs.log.rotation.logHostPath` | Default log directory path (default: "") HostPath prefix for rotated CSI log files. Kubernetes does not relabel hostPath volumes for SELinux, so unprivileged containers cannot write there on SELinux-enforcing hosts. | `""` |
-| `drivers.nfs.log.rotation.maxFiles` | Maximum number of log files to keep (default: 7) | `7` |
-| `drivers.nfs.log.rotation.maxLogSize` | Maximum size of each log file (default: "10G") | `"10G"` |
-| `drivers.nfs.log.rotation.periodicity` | Periodicity for log rotation (options: hourly, daily, weekly, monthly) (default: "daily") | `"daily"` |
-| `drivers.nfs.log.verbosity` | Log verbosity level (0-5) (default: 0) | `0` |
 | `drivers.nfs.name` | CSI driver name for NFS (default: "nfs.csi.ceph.com") | `"nfs.csi.ceph.com"` |
-| `drivers.nfs.nodePlugin.affinity` | Affinity settings for the pod (default: {}) | `{}` |
-| `drivers.nfs.nodePlugin.annotations` | Custom annotations for the pod (default: {}) | `{}` |
-| `drivers.nfs.nodePlugin.containerExtraArgs` | Extra arguments for node plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-rbdplugin, driver-registrar, csi-addons (default: {}) | `{}` |
-| `drivers.nfs.nodePlugin.imagePullPolicy` | Image pull policy (default: "IfNotPresent") | `"IfNotPresent"` |
-| `drivers.nfs.nodePlugin.labels` | Custom labels for the pod (default: {}) | `{}` |
-| `drivers.nfs.nodePlugin.podResources` | Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {}) | `{}` |
-| `drivers.nfs.nodePlugin.priorityClassName` | Pod's priority class name (default: "") | `""` |
-| `drivers.nfs.nodePlugin.serviceAccountName` | Service account name for the pod (default: "") | `""` |
-| `drivers.nfs.nodePlugin.tolerations` | List of tolerations for the pod (default: []) | `[]` |
-| `drivers.nfs.nodePlugin.volumes` | List of volumes attached to the pod (default: []) | `[]` |
-| `drivers.nfs.snapshotPolicy` | Snapshot policy (options: none, volumeGroupSnapshot, volumeSnapshot) (default: "volumeSnapshot") | `"volumeSnapshot"` |
 | `drivers.nfs.storageClasses` | List of StorageClass resources to create for this driver (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/nfs/storageclass.yaml> | `[]` |
 | `drivers.nfs.volumeAttributesClasses` | List of VolumeAttributesClass resources to create (requires storage.k8s.io/v1 VolumeAttributesClass CRD) (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/nfs/volumeattributesclass.yaml> | `[]` |
 | `drivers.nfs.volumeGroupSnapshotClasses` | List of VolumeGroupSnapshotClass resources to create (requires groupsnapshot.storage.k8s.io/v1 CRD) (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/nfs/groupsnapshotclass.yaml> | `[]` |
 | `drivers.nfs.volumeSnapshotClasses` | List of VolumeSnapshotClass resources to create (requires snapshot.storage.k8s.io/v1 CRD) (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/nfs/snapshotclass.yaml> | `[]` |
-| `drivers.nvmeof.attachRequired` | Flag indicating whether attachment is required (default: true) | `true` |
-| `drivers.nvmeof.cephFsClientType` | CephFS client type (options: autodetect, kernel) (default: "kernel") | `"kernel"` |
-| `drivers.nvmeof.cephcsiImageVariant` | Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "") For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images. | `""` |
-| `drivers.nvmeof.clusterName` | Cluster name identifier (default: "") | `""` |
-| `drivers.nvmeof.controllerPlugin.containerExtraArgs` | Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {}) | `{}` |
-| `drivers.nvmeof.controllerPlugin.deploymentStrategy` | Deployment strategy for the controller plugin (default: {}) | `{}` |
-| `drivers.nvmeof.controllerPlugin.hostNetwork` | Flag to use host network for the controller plugin (default: false) | `false` |
-| `drivers.nvmeof.controllerPlugin.podResources` | Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {}) | `{}` |
-| `drivers.nvmeof.controllerPlugin.privileged` | Flag to indicate if the container should be privileged (default: false) Set to true on SELinux-enforcing hosts (e.g. OpenShift) when log rotation writes to a hostPath volume (see log.rotation.enabled/logHostPath). | `false` |
-| `drivers.nvmeof.controllerPlugin.replicas` | Number of replicas for the controller plugin (default: 1) | `1` |
-| `drivers.nvmeof.controllerPlugin.resources` | Resource requirements for controller plugin containers (default: {}) | `{}` |
-| `drivers.nvmeof.controllerPlugin.tolerations` | List of tolerations for the controller plugin (default: []) | `[]` |
-| `drivers.nvmeof.deployCsiAddons` | Flag to deploy CSI Addons (default: false) | `false` |
-| `drivers.nvmeof.enableFencing` | Flag to enable fencing (default: false) | `false` |
 | `drivers.nvmeof.enabled` | Enable the NVMe-oF driver (default: true) | `true` |
-| `drivers.nvmeof.encryption.configMapRef.name` | Name of the ConfigMap for encryption settings (default: "") | `""` |
-| `drivers.nvmeof.fsGroupPolicy` | File system group policy (e.g., "None", "ReadWriteOnceWithFSType") (default: "File") | `"File"` |
-| `drivers.nvmeof.fuseMountOptions` | FUSE mount options (default: {}) | `{}` |
-| `drivers.nvmeof.generateOMapInfo` | Flag to generate OMap info (default: false) | `false` |
-| `drivers.nvmeof.grpcTimeout` | gRPC timeout in seconds (default: 30) | `30` |
-| `drivers.nvmeof.imageSet.name` | ConfigMap reference to the image set for the driver (default: "") | `""` |
-| `drivers.nvmeof.kernelMountOptions` | Kernel mount options (default: {}) | `{}` |
-| `drivers.nvmeof.log.rotation.enabled` | Enable log rotation (default: true) On SELinux-enforcing hosts, combine with controllerPlugin.privileged:true when using hostPath log storage; the operator does not auto-escalate. | `true` |
-| `drivers.nvmeof.log.rotation.logHostPath` | Default log directory path (default: "") HostPath prefix for rotated CSI log files. Kubernetes does not relabel hostPath volumes for SELinux, so unprivileged containers cannot write there on SELinux-enforcing hosts. | `""` |
-| `drivers.nvmeof.log.rotation.maxFiles` | Maximum number of log files to keep (default: 7) | `7` |
-| `drivers.nvmeof.log.rotation.maxLogSize` | Maximum size of each log file (default: "10G") | `"10G"` |
-| `drivers.nvmeof.log.rotation.periodicity` | Periodicity for log rotation (options: hourly, daily, weekly, monthly) (default: "daily") | `"daily"` |
-| `drivers.nvmeof.log.verbosity` | Log verbosity level (0-5) (default: 0) | `0` |
 | `drivers.nvmeof.name` | CSI driver name for NVMe-oF (default: "nvmeof.csi.ceph.com") | `"nvmeof.csi.ceph.com"` |
-| `drivers.nvmeof.nodePlugin.affinity` | Affinity settings for the pod (default: {}) | `{}` |
-| `drivers.nvmeof.nodePlugin.annotations` | Custom annotations for the pod (default: {}) | `{}` |
-| `drivers.nvmeof.nodePlugin.containerExtraArgs` | Extra arguments for node plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-rbdplugin, driver-registrar, csi-addons (default: {}) | `{}` |
-| `drivers.nvmeof.nodePlugin.imagePullPolicy` | Image pull policy (default: "IfNotPresent") | `"IfNotPresent"` |
-| `drivers.nvmeof.nodePlugin.labels` | Custom labels for the pod (default: {}) | `{}` |
-| `drivers.nvmeof.nodePlugin.podResources` | Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {}) | `{}` |
-| `drivers.nvmeof.nodePlugin.priorityClassName` | Pod's priority class name (default: "") | `""` |
-| `drivers.nvmeof.nodePlugin.tolerations` | List of tolerations for the pod (default: []) | `[]` |
-| `drivers.nvmeof.nodePlugin.volumes` | List of volumes attached to the pod (default: []) | `[]` |
-| `drivers.nvmeof.snapshotPolicy` | Snapshot policy (options: none, volumeGroupSnapshot, volumeSnapshot) (default: "none") | `"none"` |
 | `drivers.nvmeof.storageClasses` | List of StorageClass resources to create for this driver (default: []) NVMe-oF is backed by RBD; for all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/rbd/storageclass.yaml> | `[]` |
 | `drivers.nvmeof.volumeAttributesClasses` | List of VolumeAttributesClass resources to create (requires storage.k8s.io/v1 VolumeAttributesClass CRD) (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/rbd/volumeattributesclass.yaml> | `[]` |
 | `drivers.nvmeof.volumeGroupSnapshotClasses` | List of VolumeGroupSnapshotClass resources to create (requires groupsnapshot.storage.k8s.io/v1 CRD) (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/rbd/groupsnapshotclass.yaml> | `[]` |
 | `drivers.nvmeof.volumeSnapshotClasses` | List of VolumeSnapshotClass resources to create (requires snapshot.storage.k8s.io/v1 CRD) (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/rbd/snapshotclass.yaml> | `[]` |
-| `drivers.rbd.attachRequired` | Flag indicating whether attachment is required (default: true) | `true` |
-| `drivers.rbd.cephFsClientType` | CephFS client type (options: autodetect, kernel) (default: "kernel") | `"kernel"` |
-| `drivers.rbd.cephcsiImageVariant` | Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "") For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images. | `""` |
-| `drivers.rbd.clusterName` | Cluster name identifier (default: "") | `""` |
-| `drivers.rbd.controllerPlugin.containerExtraArgs` | Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {}) | `{}` |
-| `drivers.rbd.controllerPlugin.deploymentStrategy` | Deployment strategy for the controller plugin (default: {}) | `{}` |
-| `drivers.rbd.controllerPlugin.hostNetwork` | Flag to use host network for the controller plugin (default: false) | `false` |
-| `drivers.rbd.controllerPlugin.podResources` | Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {}) | `{}` |
-| `drivers.rbd.controllerPlugin.privileged` | Flag to indicate if the container should be privileged (default: false) Set to true on SELinux-enforcing hosts (e.g. OpenShift) when log rotation writes to a hostPath volume (see log.rotation.enabled/logHostPath). | `false` |
-| `drivers.rbd.controllerPlugin.replicas` | Number of replicas for the controller plugin (default: 1) | `1` |
-| `drivers.rbd.controllerPlugin.resources` | Resource requirements for controller plugin containers (default: {}) | `{}` |
-| `drivers.rbd.controllerPlugin.tolerations` | List of tolerations for the controller plugin (default: []) | `[]` |
-| `drivers.rbd.deployCsiAddons` | Flag to deploy CSI Addons (default: false) | `false` |
-| `drivers.rbd.enableFencing` | Flag to enable fencing (default: false) | `false` |
 | `drivers.rbd.enabled` | Enable the RBD driver (default: true) | `true` |
-| `drivers.rbd.encryption.configMapRef.name` | Name of the ConfigMap for encryption settings (default: "") | `""` |
-| `drivers.rbd.fsGroupPolicy` | File system group policy (e.g., "None", "ReadWriteOnceWithFSType") (default: "File") | `"File"` |
-| `drivers.rbd.fuseMountOptions` | FUSE mount options (default: {}) | `{}` |
-| `drivers.rbd.generateOMapInfo` | Flag to generate OMap info (default: false) | `false` |
-| `drivers.rbd.grpcTimeout` | gRPC timeout in seconds (default: 30) | `30` |
-| `drivers.rbd.imageSet.name` | ConfigMap reference to the image set for the driver (default: "") | `""` |
-| `drivers.rbd.kernelMountOptions` | Kernel mount options (default: {}) | `{}` |
-| `drivers.rbd.log.rotation.enabled` | Enable log rotation (default: true) On SELinux-enforcing hosts, combine with controllerPlugin.privileged:true when using hostPath log storage; the operator does not auto-escalate. | `true` |
-| `drivers.rbd.log.rotation.logHostPath` | Default log directory path (default: "") HostPath prefix for rotated CSI log files. Kubernetes does not relabel hostPath volumes for SELinux, so unprivileged containers cannot write there on SELinux-enforcing hosts. | `""` |
-| `drivers.rbd.log.rotation.maxFiles` | Maximum number of log files to keep (default: 7) | `7` |
-| `drivers.rbd.log.rotation.maxLogSize` | Maximum size of each log file (default: "10G") | `"10G"` |
-| `drivers.rbd.log.rotation.periodicity` | Periodicity for log rotation (options: hourly, daily, weekly, monthly) (default: "daily") | `"daily"` |
-| `drivers.rbd.log.verbosity` | Log verbosity level (0-5) (default: 0) | `0` |
 | `drivers.rbd.name` | CSI driver name for RBD (default: "rbd.csi.ceph.com") | `"rbd.csi.ceph.com"` |
-| `drivers.rbd.nodePlugin.affinity` | Affinity settings for the pod (default: {}) | `{}` |
-| `drivers.rbd.nodePlugin.annotations` | Custom annotations for the pod (default: {}) | `{}` |
-| `drivers.rbd.nodePlugin.containerExtraArgs` | Extra arguments for node plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-rbdplugin, driver-registrar, csi-addons (default: {}) | `{}` |
-| `drivers.rbd.nodePlugin.imagePullPolicy` | Image pull policy (default: "IfNotPresent") | `"IfNotPresent"` |
-| `drivers.rbd.nodePlugin.labels` | Custom labels for the pod (default: {}) | `{}` |
-| `drivers.rbd.nodePlugin.podResources` | Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {}) | `{}` |
-| `drivers.rbd.nodePlugin.priorityClassName` | Pod's priority class name (default: "") | `""` |
-| `drivers.rbd.nodePlugin.tolerations` | List of tolerations for the pod (default: []) | `[]` |
-| `drivers.rbd.nodePlugin.volumes` | List of volumes attached to the pod (default: []) | `[]` |
-| `drivers.rbd.snapshotPolicy` | Snapshot policy (options: none, volumeGroupSnapshot, volumeSnapshot) (default: "none") | `"none"` |
 | `drivers.rbd.storageClasses` | List of StorageClass resources to create for this driver (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/rbd/storageclass.yaml> | `[]` |
 | `drivers.rbd.volumeAttributesClasses` | List of VolumeAttributesClass resources to create (requires storage.k8s.io/v1 VolumeAttributesClass CRD) (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/rbd/volumeattributesclass.yaml> | `[]` |
 | `drivers.rbd.volumeGroupSnapshotClasses` | List of VolumeGroupSnapshotClass resources to create (requires groupsnapshot.storage.k8s.io/v1 CRD) (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/rbd/groupsnapshotclass.yaml> | `[]` |
