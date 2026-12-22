@@ -21,6 +21,12 @@ This chart is a simple packaging of templates that will optionally create ceph-c
 
 * Kubernetes 1.32+
 * Helm 3.x
+* The Ceph-CSI operator, configured to watch the release namespace of this
+  chart. By default the operator watches only its own namespace; Driver CRs
+  created in any other namespace are not reconciled. When installing this
+  chart into a namespace other than the operator's, set the operator's
+  `controllerManager.manager.env.watchNamespace` value to that namespace (see
+  the [operator chart documentation](./operator-chart.md#watching-namespaces)).
 
 See the [Helm support matrix](https://helm.sh/docs/topics/version_skew/) for more details.
 
@@ -62,6 +68,11 @@ helm install ceph-csi-drivers --create-namespace --namespace ceph-csi-driver \
 * If you used a custom release name for the operator (e.g., `my-operator`), set `sccClusterRoleName=my-operator-scc-user`
 
 This will create ClusterRoleBindings in the driver namespace that bind the driver service accounts to the SCC ClusterRole created by the operator chart.
+
+**Note:** The operator only reads the OperatorConfig from its own namespace.
+This chart creates the OperatorConfig in `operatorConfig.namespace`; with the
+default empty value it is created in the release namespace, where the operator
+ignores it. Set the value to the operator's namespace explicitly.
 
 ## Configuration
 

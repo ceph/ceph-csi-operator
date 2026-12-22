@@ -1,5 +1,5 @@
 name: Setup Minikube
-description: Setup Go, a Minikube cluster, NVMe/TCP kernel modules, and a local disk for Rook
+description: Setup Go, a Minikube cluster, NVMe/TCP and NFS client kernel tuning, and a local disk for Rook
 
 runs:
   using: "composite"
@@ -33,6 +33,22 @@ runs:
             echo "nvme_tcp kernel module is unavailable on this runner kernel: $(uname -r)"
             exit 1
           fi
+
+    # Ganesha < 9.9 answers GET_DIR_DELEGATION with NFS4ERR_OP_ILLEGAL, so every stat()
+    # on the mount fails with EREMOTEIO on kernel >= 6.19 (nfs-ganesha#1385).
+    # Runs after the modules-extra install above so the nfsv4 module is guaranteed
+    # to be resolvable. Remove once Ceph ships Ganesha >= 9.9.
+    - name: Disable NFSv4 directory delegations
+      shell: bash
+      run: |
+          sudo modprobe nfsv4 2>/dev/null || sudo modprobe nfs 2>/dev/null || true
+          param=/sys/module/nfsv4/parameters/directory_delegations
+          if [[ ! -e ${param} ]]; then
+            echo "nfsv4 module parameter ${param} missing on kernel $(uname -r)"
+            exit 1
+          fi
+          echo N | sudo tee ${param}
+          [[ "$(sudo cat ${param})" =~ ^(N|0)$ ]]
 
     - name: Use local disk
       shell: bash

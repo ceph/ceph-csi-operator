@@ -130,3 +130,10 @@ func TestMapMergeByKey(t *testing.T) {
 		})
 	}
 }
+
+func TestMapToStringIsDeterministic(t *testing.T) {
+	m := map[string]string{"c": "3", "a": "1", "b": "", "d": "4"}
+	for range 20 {
+		assert.Equal(t, "a=1,b,c=3,d=4", MapToString(m, "=", ","))
+	}
+}

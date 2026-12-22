@@ -112,6 +112,10 @@ operatorConfig:
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
+    # -- Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "")
+    # For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9".
+    # Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images.
+    cephcsiImageVariant: ""
     # -- Cluster name identifier (default: "")
     clusterName: ""
     # -- Flag to enable fencing (default: false)
@@ -160,6 +164,8 @@ operatorConfig:
       imagePullPolicy: "IfNotPresent"
       # -- Extra arguments for node plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-rbdplugin, driver-registrar, csi-addons (default: {})
       containerExtraArgs: {}
+      # -- Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})
+      podResources: {}
     # Controller Plugin Configuration
     controllerPlugin:
       # -- Flag to use host network for the controller plugin (default: false)
@@ -178,10 +184,23 @@ operatorConfig:
       tolerations: []
       # -- Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {})
       containerExtraArgs: {}
+      # -- Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})
+      podResources: {}
       # -- Affinity settings for the pod (default: {})
       affinity: {}
       # -- Image pull policy (default: "IfNotPresent")
       imagePullPolicy: "IfNotPresent"
+# RBAC configuration for the CSI plugin ServiceAccounts
+rbac:
+  # -- Namespaces that hold the Secrets referenced by StorageClasses and
+  # PersistentVolumes. When non-empty, the node and controller plugin ClusterRoles
+  # no longer grant cluster-wide access to Secrets, and each listed namespace gets
+  # a Role and a RoleBinding per plugin ServiceAccount (default: [])
+  secretNamespaces: []
+  # -- Grant the cluster-wide `serviceaccounts` get and `serviceaccounts/token`
+  # create rules independently of `rbac.secretNamespaces`. Required by the Vault
+  # tenant ServiceAccount KMS type. Set to false to drop them (default: true)
+  grantServiceAccountAccess: true
 # Drivers configuration
 drivers:
   # RBD driver configuration
@@ -193,6 +212,10 @@ drivers:
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
+    # -- Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "")
+    # For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9".
+    # Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images.
+    cephcsiImageVariant: ""
     # -- Cluster name identifier (default: "")
     clusterName: ""
     # -- Flag to enable fencing (default: false)
@@ -235,6 +258,8 @@ drivers:
       imagePullPolicy: "IfNotPresent"
       # -- Extra arguments for node plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-rbdplugin, driver-registrar, csi-addons (default: {})
       containerExtraArgs: {}
+      # -- Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})
+      podResources: {}
     # Controller Plugin Configuration
     controllerPlugin:
       # -- Flag to use host network for the controller plugin (default: false)
@@ -251,6 +276,8 @@ drivers:
       privileged: false
       # -- Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {})
       containerExtraArgs: {}
+      # -- Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})
+      podResources: {}
     # -- List of StorageClass resources to create for this driver (default: [])
     # For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/rbd/storageclass.yaml>
     storageClasses: []
@@ -317,6 +344,10 @@ drivers:
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
+    # -- Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "")
+    # For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9".
+    # Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images.
+    cephcsiImageVariant: ""
     # -- Cluster name identifier (default: "")
     clusterName: ""
     # -- Flag to enable fencing (default: false)
@@ -359,6 +390,8 @@ drivers:
       imagePullPolicy: "IfNotPresent"
       # -- Extra arguments for node plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-rbdplugin, driver-registrar, csi-addons (default: {})
       containerExtraArgs: {}
+      # -- Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})
+      podResources: {}
     # Controller Plugin Configuration
     controllerPlugin:
       # -- Flag to use host network for the controller plugin (default: false)
@@ -375,6 +408,8 @@ drivers:
       privileged: false
       # -- Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {})
       containerExtraArgs: {}
+      # -- Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})
+      podResources: {}
     # -- List of StorageClass resources to create for this driver (default: [])
     # NVMe-oF is backed by RBD; for all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/rbd/storageclass.yaml>
     storageClasses: []
@@ -441,6 +476,10 @@ drivers:
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
+    # -- Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "")
+    # For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9".
+    # Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images.
+    cephcsiImageVariant: ""
     # -- Cluster name identifier (default: "")
     clusterName: ""
     # -- Flag to enable fencing (default: false)
@@ -483,6 +522,8 @@ drivers:
       imagePullPolicy: "IfNotPresent"
       # -- Extra arguments for node plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-rbdplugin, driver-registrar, csi-addons (default: {})
       containerExtraArgs: {}
+      # -- Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})
+      podResources: {}
     # Controller Plugin Configuration
     controllerPlugin:
       # -- Flag to use host network for the controller plugin (default: false)
@@ -499,6 +540,8 @@ drivers:
       privileged: false
       # -- Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {})
       containerExtraArgs: {}
+      # -- Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})
+      podResources: {}
     # -- List of StorageClass resources to create for this driver (default: [])
     # For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/cephfs/storageclass.yaml>
     storageClasses: []
@@ -562,6 +605,10 @@ drivers:
     imageSet:
       # -- ConfigMap reference to the image set for the driver (default: "")
       name: ""
+    # -- Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "")
+    # For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9".
+    # Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images.
+    cephcsiImageVariant: ""
     # -- Cluster name identifier (default: "")
     clusterName: ""
     # -- Flag to enable fencing (default: false)
@@ -606,6 +653,8 @@ drivers:
       imagePullPolicy: "IfNotPresent"
       # -- Extra arguments for node plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-rbdplugin, driver-registrar, csi-addons (default: {})
       containerExtraArgs: {}
+      # -- Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})
+      podResources: {}
     # Controller Plugin Configuration
     controllerPlugin:
       # -- Flag to use host network for the controller plugin (default: false)
@@ -622,6 +671,8 @@ drivers:
       privileged: false
       # -- Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {})
       containerExtraArgs: {}
+      # -- Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {})
+      podResources: {}
     # -- List of StorageClass resources to create for this driver (default: [])
     # For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/nfs/storageclass.yaml>
     storageClasses: []

@@ -484,6 +484,23 @@ func (r *driverReconcile) LoadAndValidateDesiredState() error {
 		utils.CopyNonEmptyValues(r.images, imageSetCM.Data)
 	}
 
+	// Apply the Ceph-CSI image variant to the resolved plugin image, so that
+	// user provided tag based overrides are honored as well. Digest pinned and
+	// untagged references are rejected by ImageWithVariant.
+	if r.driver.Spec.CephCSIImageVariant != "" {
+		pluginImage, err := utils.ImageWithVariant(r.images["plugin"], r.driver.Spec.CephCSIImageVariant)
+		if err != nil {
+			r.log.Error(
+				err,
+				"Unable to apply the Ceph-CSI image variant to the plugin image",
+				"variant",
+				r.driver.Spec.CephCSIImageVariant,
+			)
+			return err
+		}
+		r.images["plugin"] = pluginImage
+	}
+
 	return nil
 }
 
@@ -709,6 +726,7 @@ func (r *driverReconcile) reconcileControllerPluginDeployment() error {
 				Spec: corev1.PodSpec{
 					ServiceAccountName: serviceAccountName,
 					PriorityClassName:  ptr.Deref(pluginSpec.PrioritylClassName, ""),
+					Resources:          pluginSpec.PodResources,
 					HostNetwork:        ptr.Deref(pluginSpec.HostNetwork, false),
 					DNSPolicy: utils.Call(func() corev1.DNSPolicy {
 						if ptr.Deref(pluginSpec.HostNetwork, false) {
@@ -843,7 +861,6 @@ func (r *driverReconcile) reconcileControllerPluginDeployment() error {
 											utils.CsiAddressContainerArg,
 											utils.TimeoutContainerArg(grpcTimeout),
 											utils.HandleVolumeInuseErrorContainerArg,
-											utils.RecoverVolumeExpansionFailureContainerArg,
 										),
 										utils.GetExtraArgsForContainer("csi-resizer", pluginSpec.ContainerExtraArgs)...,
 									),
@@ -1323,6 +1340,7 @@ func (r *driverReconcile) reconcileNodePluginDaemonSetForCsiAddons() error {
 				Spec: corev1.PodSpec{
 					ServiceAccountName: serviceAccountName,
 					PriorityClassName:  ptr.Deref(pluginSpec.PrioritylClassName, ""),
+					Resources:          pluginSpec.PodResources,
 					// to use e.g. Rook orchestrated cluster, and mons' FQDN is
 					// resolved through k8s service, set dns policy to cluster first
 					DNSPolicy:   corev1.DNSClusterFirstWithHostNet,
@@ -1550,6 +1568,7 @@ func (r *driverReconcile) reconcileNodePluginDaemonSet() error {
 				Spec: corev1.PodSpec{
 					ServiceAccountName: serviceAccountName,
 					PriorityClassName:  ptr.Deref(pluginSpec.PrioritylClassName, ""),
+					Resources:          pluginSpec.PodResources,
 					HostNetwork:        true,
 					HostPID:            r.isRbdOrNvemofDriver(),
 					// to use e.g. Rook orchestrated cluster, and mons' FQDN is
@@ -2000,6 +2019,9 @@ func mergeDriverSpecs(dest, src *csiv1.DriverSpec) {
 	if dest.Log == nil {
 		dest.Log = src.Log
 	}
+	if dest.CephCSIImageVariant == "" {
+		dest.CephCSIImageVariant = src.CephCSIImageVariant
+	}
 	if dest.ClusterName == nil {
 		dest.ClusterName = src.ClusterName
 	}
@@ -2049,6 +2071,9 @@ func mergeDriverSpecs(dest, src *csiv1.DriverSpec) {
 			}
 			if dest.ImagePullPolicy == "" {
 				dest.ImagePullPolicy = src.ImagePullPolicy
+			}
+			if dest.PodResources == nil {
+				dest.PodResources = src.PodResources
 			}
 			if dest.UpdateStrategy == nil {
 				dest.UpdateStrategy = src.UpdateStrategy
@@ -2107,6 +2132,9 @@ func mergeDriverSpecs(dest, src *csiv1.DriverSpec) {
 			}
 			if dest.ImagePullPolicy == "" {
 				dest.ImagePullPolicy = src.ImagePullPolicy
+			}
+			if dest.PodResources == nil {
+				dest.PodResources = src.PodResources
 			}
 			if dest.Replicas == nil {
 				dest.Replicas = src.Replicas

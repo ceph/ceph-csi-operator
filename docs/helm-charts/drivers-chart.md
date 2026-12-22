@@ -23,6 +23,12 @@ This chart is a simple packaging of templates that will optionally create ceph-c
 
 * Kubernetes 1.32+
 * Helm 3.x
+* The Ceph-CSI operator, configured to watch the release namespace of this
+  chart. By default the operator watches only its own namespace; Driver CRs
+  created in any other namespace are not reconciled. When installing this
+  chart into a namespace other than the operator's, set the operator's
+  `controllerManager.manager.env.watchNamespace` value to that namespace (see
+  the [operator chart documentation](./operator-chart.md#watching-namespaces)).
 
 See the [Helm support matrix](https://helm.sh/docs/topics/version_skew/) for more details.
 
@@ -63,6 +69,11 @@ helm install ceph-csi-drivers --create-namespace --namespace ceph-csi-driver \
 * If you used a custom release name for the operator (e.g., `my-operator`), set `sccClusterRoleName=my-operator-scc-user`
 
 This will create ClusterRoleBindings in the driver namespace that bind the driver service accounts to the SCC ClusterRole created by the operator chart.
+
+**Note:** The operator only reads the OperatorConfig from its own namespace.
+This chart creates the OperatorConfig in `operatorConfig.namespace`; with the
+default empty value it is created in the release namespace, where the operator
+ignores it. Set the value to the operator's namespace explicitly.
 
 ## Configuration
 
@@ -122,10 +133,12 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `clientProfiles[0].rbd.radosNamespace` | Namespace for RADOS block devices (default: "") | `""` |
 | `drivers.cephfs.attachRequired` | Flag indicating whether attachment is required (default: true) | `true` |
 | `drivers.cephfs.cephFsClientType` | CephFS client type (options: autodetect, kernel) (default: "kernel") | `"kernel"` |
+| `drivers.cephfs.cephcsiImageVariant` | Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "") For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images. | `""` |
 | `drivers.cephfs.clusterName` | Cluster name identifier (default: "") | `""` |
 | `drivers.cephfs.controllerPlugin.containerExtraArgs` | Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {}) | `{}` |
 | `drivers.cephfs.controllerPlugin.deploymentStrategy` | Deployment strategy for the controller plugin (default: {}) | `{}` |
 | `drivers.cephfs.controllerPlugin.hostNetwork` | Flag to use host network for the controller plugin (default: false) | `false` |
+| `drivers.cephfs.controllerPlugin.podResources` | Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {}) | `{}` |
 | `drivers.cephfs.controllerPlugin.privileged` | Flag to indicate if the container should be privileged (default: false) Set to true on SELinux-enforcing hosts (e.g. OpenShift) when log rotation writes to a hostPath volume (see log.rotation.enabled/logHostPath). | `false` |
 | `drivers.cephfs.controllerPlugin.replicas` | Number of replicas for the controller plugin (default: 1) | `1` |
 | `drivers.cephfs.controllerPlugin.resources` | Resource requirements for controller plugin containers (default: {}) | `{}` |
@@ -145,6 +158,7 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.cephfs.nodePlugin.containerExtraArgs` | Extra arguments for node plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-rbdplugin, driver-registrar, csi-addons (default: {}) | `{}` |
 | `drivers.cephfs.nodePlugin.imagePullPolicy` | Image pull policy (default: "IfNotPresent") | `"IfNotPresent"` |
 | `drivers.cephfs.nodePlugin.labels` | Custom labels for the pod (default: {}) | `{}` |
+| `drivers.cephfs.nodePlugin.podResources` | Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {}) | `{}` |
 | `drivers.cephfs.nodePlugin.priorityClassName` | Pod's priority class name (default: "") | `""` |
 | `drivers.cephfs.nodePlugin.volumes` | List of volumes attached to the pod (default: []) | `[]` |
 | `drivers.cephfs.snapshotPolicy` | Snapshot policy (options: none, volumeGroupSnapshot, volumeSnapshot) (default: "volumeSnapshot") | `"volumeSnapshot"` |
@@ -154,10 +168,12 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.cephfs.volumeSnapshotClasses` | List of VolumeSnapshotClass resources to create (requires snapshot.storage.k8s.io/v1 CRD) (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/cephfs/snapshotclass.yaml> | `[]` |
 | `drivers.nfs.attachRequired` | Flag indicating whether attachment is required (default: true) | `true` |
 | `drivers.nfs.cephFsClientType` | CephFS client type (options: autodetect, kernel) (default: "kernel") | `"kernel"` |
+| `drivers.nfs.cephcsiImageVariant` | Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "") For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images. | `""` |
 | `drivers.nfs.clusterName` | Cluster name identifier (default: "") | `""` |
 | `drivers.nfs.controllerPlugin.containerExtraArgs` | Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {}) | `{}` |
 | `drivers.nfs.controllerPlugin.deploymentStrategy` | Deployment strategy for the controller plugin (default: {}) | `{}` |
 | `drivers.nfs.controllerPlugin.hostNetwork` | Flag to use host network for the controller plugin (default: false) | `false` |
+| `drivers.nfs.controllerPlugin.podResources` | Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {}) | `{}` |
 | `drivers.nfs.controllerPlugin.privileged` | Flag to indicate if the container should be privileged (default: false) Set to true on SELinux-enforcing hosts (e.g. OpenShift) when log rotation writes to a hostPath volume (see log.rotation.enabled/logHostPath). | `false` |
 | `drivers.nfs.controllerPlugin.replicas` | Number of replicas for the controller plugin (default: 1) | `1` |
 | `drivers.nfs.controllerPlugin.resources` | Resource requirements for controller plugin containers (default: {}) | `{}` |
@@ -177,6 +193,7 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.nfs.nodePlugin.containerExtraArgs` | Extra arguments for node plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-rbdplugin, driver-registrar, csi-addons (default: {}) | `{}` |
 | `drivers.nfs.nodePlugin.imagePullPolicy` | Image pull policy (default: "IfNotPresent") | `"IfNotPresent"` |
 | `drivers.nfs.nodePlugin.labels` | Custom labels for the pod (default: {}) | `{}` |
+| `drivers.nfs.nodePlugin.podResources` | Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {}) | `{}` |
 | `drivers.nfs.nodePlugin.priorityClassName` | Pod's priority class name (default: "") | `""` |
 | `drivers.nfs.nodePlugin.serviceAccountName` | Service account name for the pod (default: "") | `""` |
 | `drivers.nfs.nodePlugin.volumes` | List of volumes attached to the pod (default: []) | `[]` |
@@ -187,10 +204,12 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.nfs.volumeSnapshotClasses` | List of VolumeSnapshotClass resources to create (requires snapshot.storage.k8s.io/v1 CRD) (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/nfs/snapshotclass.yaml> | `[]` |
 | `drivers.nvmeof.attachRequired` | Flag indicating whether attachment is required (default: true) | `true` |
 | `drivers.nvmeof.cephFsClientType` | CephFS client type (options: autodetect, kernel) (default: "kernel") | `"kernel"` |
+| `drivers.nvmeof.cephcsiImageVariant` | Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "") For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images. | `""` |
 | `drivers.nvmeof.clusterName` | Cluster name identifier (default: "") | `""` |
 | `drivers.nvmeof.controllerPlugin.containerExtraArgs` | Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {}) | `{}` |
 | `drivers.nvmeof.controllerPlugin.deploymentStrategy` | Deployment strategy for the controller plugin (default: {}) | `{}` |
 | `drivers.nvmeof.controllerPlugin.hostNetwork` | Flag to use host network for the controller plugin (default: false) | `false` |
+| `drivers.nvmeof.controllerPlugin.podResources` | Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {}) | `{}` |
 | `drivers.nvmeof.controllerPlugin.privileged` | Flag to indicate if the container should be privileged (default: false) Set to true on SELinux-enforcing hosts (e.g. OpenShift) when log rotation writes to a hostPath volume (see log.rotation.enabled/logHostPath). | `false` |
 | `drivers.nvmeof.controllerPlugin.replicas` | Number of replicas for the controller plugin (default: 1) | `1` |
 | `drivers.nvmeof.controllerPlugin.resources` | Resource requirements for controller plugin containers (default: {}) | `{}` |
@@ -210,6 +229,7 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.nvmeof.nodePlugin.containerExtraArgs` | Extra arguments for node plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-rbdplugin, driver-registrar, csi-addons (default: {}) | `{}` |
 | `drivers.nvmeof.nodePlugin.imagePullPolicy` | Image pull policy (default: "IfNotPresent") | `"IfNotPresent"` |
 | `drivers.nvmeof.nodePlugin.labels` | Custom labels for the pod (default: {}) | `{}` |
+| `drivers.nvmeof.nodePlugin.podResources` | Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {}) | `{}` |
 | `drivers.nvmeof.nodePlugin.priorityClassName` | Pod's priority class name (default: "") | `""` |
 | `drivers.nvmeof.nodePlugin.volumes` | List of volumes attached to the pod (default: []) | `[]` |
 | `drivers.nvmeof.snapshotPolicy` | Snapshot policy (options: none, volumeGroupSnapshot, volumeSnapshot) (default: "none") | `"none"` |
@@ -219,10 +239,12 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.nvmeof.volumeSnapshotClasses` | List of VolumeSnapshotClass resources to create (requires snapshot.storage.k8s.io/v1 CRD) (default: []) For all available parameters, see <https://github.com/ceph/ceph-csi/blob/devel/examples/rbd/snapshotclass.yaml> | `[]` |
 | `drivers.rbd.attachRequired` | Flag indicating whether attachment is required (default: true) | `true` |
 | `drivers.rbd.cephFsClientType` | CephFS client type (options: autodetect, kernel) (default: "kernel") | `"kernel"` |
+| `drivers.rbd.cephcsiImageVariant` | Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "") For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images. | `""` |
 | `drivers.rbd.clusterName` | Cluster name identifier (default: "") | `""` |
 | `drivers.rbd.controllerPlugin.containerExtraArgs` | Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {}) | `{}` |
 | `drivers.rbd.controllerPlugin.deploymentStrategy` | Deployment strategy for the controller plugin (default: {}) | `{}` |
 | `drivers.rbd.controllerPlugin.hostNetwork` | Flag to use host network for the controller plugin (default: false) | `false` |
+| `drivers.rbd.controllerPlugin.podResources` | Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {}) | `{}` |
 | `drivers.rbd.controllerPlugin.privileged` | Flag to indicate if the container should be privileged (default: false) Set to true on SELinux-enforcing hosts (e.g. OpenShift) when log rotation writes to a hostPath volume (see log.rotation.enabled/logHostPath). | `false` |
 | `drivers.rbd.controllerPlugin.replicas` | Number of replicas for the controller plugin (default: 1) | `1` |
 | `drivers.rbd.controllerPlugin.resources` | Resource requirements for controller plugin containers (default: {}) | `{}` |
@@ -242,6 +264,7 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `drivers.rbd.nodePlugin.containerExtraArgs` | Extra arguments for node plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-rbdplugin, driver-registrar, csi-addons (default: {}) | `{}` |
 | `drivers.rbd.nodePlugin.imagePullPolicy` | Image pull policy (default: "IfNotPresent") | `"IfNotPresent"` |
 | `drivers.rbd.nodePlugin.labels` | Custom labels for the pod (default: {}) | `{}` |
+| `drivers.rbd.nodePlugin.podResources` | Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {}) | `{}` |
 | `drivers.rbd.nodePlugin.priorityClassName` | Pod's priority class name (default: "") | `""` |
 | `drivers.rbd.nodePlugin.volumes` | List of volumes attached to the pod (default: []) | `[]` |
 | `drivers.rbd.snapshotPolicy` | Snapshot policy (options: none, volumeGroupSnapshot, volumeSnapshot) (default: "none") | `"none"` |
@@ -256,12 +279,14 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `operatorConfig.create` | Flag to indicate if the config should be created (default: true) | `true` |
 | `operatorConfig.driverSpecDefaults.attachRequired` | Flag indicating whether attachment is required (default: true) | `true` |
 | `operatorConfig.driverSpecDefaults.cephFsClientType` | CephFS client type (options: autodetect, kernel) (default: "kernel") | `"kernel"` |
+| `operatorConfig.driverSpecDefaults.cephcsiImageVariant` | Variant appended to the Ceph-CSI plugin image tag, used to select an alternate build for older CPUs (default: "") For example, "rocky9" turns "quay.io/cephcsi/cephcsi:v3.18.2" into "quay.io/cephcsi/cephcsi:v3.18.2-rocky9". Only applies to the Ceph-CSI plugin image; it cannot be applied to digest pinned or untagged images. | `""` |
 | `operatorConfig.driverSpecDefaults.clusterName` | Cluster name identifier (default: "") | `""` |
 | `operatorConfig.driverSpecDefaults.controllerPlugin.affinity` | Affinity settings for the pod (default: {}) | `{}` |
 | `operatorConfig.driverSpecDefaults.controllerPlugin.containerExtraArgs` | Extra arguments for controller plugin containers. Key: container name, Value: list of CLI arguments. Examples: csi-provisioner, csi-attacher, csi-resizer, csi-snapshotter (default: {}) | `{}` |
 | `operatorConfig.driverSpecDefaults.controllerPlugin.deploymentStrategy` | Deployment strategy for the controller plugin (default: {}) | `{}` |
 | `operatorConfig.driverSpecDefaults.controllerPlugin.hostNetwork` | Flag to use host network for the controller plugin (default: false) | `false` |
 | `operatorConfig.driverSpecDefaults.controllerPlugin.imagePullPolicy` | Image pull policy (default: "IfNotPresent") | `"IfNotPresent"` |
+| `operatorConfig.driverSpecDefaults.controllerPlugin.podResources` | Pod-level resource requests and limits for the controller plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {}) | `{}` |
 | `operatorConfig.driverSpecDefaults.controllerPlugin.privileged` | Flag to indicate if the container should be privileged (default: false) Set to true on SELinux-enforcing hosts (e.g. OpenShift) when log rotation writes to a hostPath volume (see log.rotation.enabled/logHostPath). | `false` |
 | `operatorConfig.driverSpecDefaults.controllerPlugin.replicas` | Number of replicas for the controller plugin (default: 1) | `1` |
 | `operatorConfig.driverSpecDefaults.controllerPlugin.resources` | Resource requirements for controller plugin containers (default: {}) | `{}` |
@@ -287,6 +312,7 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `operatorConfig.driverSpecDefaults.nodePlugin.imagePullPolicy` | Image pull policy (default: "IfNotPresent") | `"IfNotPresent"` |
 | `operatorConfig.driverSpecDefaults.nodePlugin.kubeletDirPath` | kubelet directory path (default: "/var/lib/kubelet") | `"/var/lib/kubelet"` |
 | `operatorConfig.driverSpecDefaults.nodePlugin.labels` | Custom labels for the pod (default: {}) | `{}` |
+| `operatorConfig.driverSpecDefaults.nodePlugin.podResources` | Pod-level resource requests and limits for the node plugin pod (requires Kubernetes 1.34+). Pod-level resources take precedence over container-level resources. (default: {}) | `{}` |
 | `operatorConfig.driverSpecDefaults.nodePlugin.priorityClassName` | Pod's priority class name (default: "") | `""` |
 | `operatorConfig.driverSpecDefaults.nodePlugin.tolerations` | List of tolerations for the pod (default: []) | `[]` |
 | `operatorConfig.driverSpecDefaults.nodePlugin.updateStrategy` | Daemonset update strategy (default: {}) | `{}` |
@@ -294,6 +320,8 @@ The following table lists the configurable parameters of the ceph-csi-drivers ch
 | `operatorConfig.driverSpecDefaults.snapshotPolicy` | Snapshot policy (options: none, volumeGroupSnapshot, volumeSnapshot) (default: "none") | `"none"` |
 | `operatorConfig.name` | Name of the operator config (default: "ceph-csi-operator-config") | `"ceph-csi-operator-config"` |
 | `operatorConfig.namespace` | Namespace for the operator configuration (default: "") | `""` |
+| `rbac.grantServiceAccountAccess` | Grant the cluster-wide `serviceaccounts` get and `serviceaccounts/token` create rules independently of `rbac.secretNamespaces`. Required by the Vault tenant ServiceAccount KMS type. Set to false to drop them (default: true) | `true` |
+| `rbac.secretNamespaces` | Namespaces that hold the Secrets referenced by StorageClasses and PersistentVolumes. When non-empty, the node and controller plugin ClusterRoles no longer grant cluster-wide access to Secrets, and each listed namespace gets a Role and a RoleBinding per plugin ServiceAccount (default: []) | `[]` |
 | `secrets` | List of Secret resources to create for CSI driver authentication (default: []) | `[]` |
 
 ### Troubleshooting log rotation on SELinux-enforcing hosts

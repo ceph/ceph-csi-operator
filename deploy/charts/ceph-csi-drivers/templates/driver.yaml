@@ -30,6 +30,9 @@ spec:
     name: {{ $driver.imageSet.name }}
   {{- end }}
   {{- end }}
+  {{- if $driver.cephcsiImageVariant }}
+  cephcsiImageVariant: {{ $driver.cephcsiImageVariant | quote }}
+  {{- end }}
   {{- if $driver.clusterName }}
   clusterName: {{ $driver.clusterName }}
   {{- end }}
@@ -78,6 +81,9 @@ spec:
       logRotator: {{ $driver.nodePlugin.resources.logRotator | default dict | toYaml | nindent 8 }}
       plugin: {{ $driver.nodePlugin.resources.plugin | default dict | toYaml | nindent 8 }}
     {{- end }}
+    {{- if $driver.nodePlugin.podResources }}
+    podResources: {{ $driver.nodePlugin.podResources | toYaml | nindent 6 }}
+    {{- end }}
     {{- if $driver.nodePlugin.kubeletDirPath }}
     kubeletDirPath: {{ $driver.nodePlugin.kubeletDirPath }}
     {{- end }}
@@ -109,7 +115,7 @@ spec:
     {{- end }}
     volumes:
       {{- if $driver.nodePlugin.volumes }}
-      {{- toYaml $driver.nodePlugin.volumes | nindent 4 }}
+      {{- toYaml $driver.nodePlugin.volumes | nindent 6 }}
       {{- else }}
       []  # Empty list if no volumes are defined
       {{- end }}
@@ -139,6 +145,9 @@ spec:
       logRotator: {{ $driver.controllerPlugin.resources.logRotator | default dict | toYaml | nindent 8 }}
       plugin: {{ $driver.controllerPlugin.resources.plugin | default dict | toYaml | nindent 8 }}
     {{- end }}
+    {{- if $driver.controllerPlugin.podResources }}
+    podResources: {{ $driver.controllerPlugin.podResources | toYaml | nindent 6 }}
+    {{- end }}
     privileged: {{ $driver.controllerPlugin.privileged | default false }}
     {{- if $driver.controllerPlugin.priorityClassName }}
     priorityClassName: {{ $driver.controllerPlugin.priorityClassName }}
@@ -152,7 +161,7 @@ spec:
     {{- end }}
     volumes:
       {{- if $driver.controllerPlugin.volumes }}
-      {{- toYaml $driver.controllerPlugin.volumes | nindent 4 }}
+      {{- toYaml $driver.controllerPlugin.volumes | nindent 6 }}
       {{- else }}
       []
       {{- end }}

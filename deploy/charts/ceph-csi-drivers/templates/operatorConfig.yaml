@@ -32,6 +32,9 @@ spec:
         name: {{ $config.driverSpecDefaults.imageSet.name }}
     {{- end }}
     {{- end }}
+    {{- if $config.driverSpecDefaults.cephcsiImageVariant }}
+    cephcsiImageVariant: {{ $config.driverSpecDefaults.cephcsiImageVariant | quote }}
+    {{- end }}
     {{- if $config.driverSpecDefaults.clusterName }}
     clusterName: {{ $config.driverSpecDefaults.clusterName }}
     {{- end }}
@@ -79,6 +82,9 @@ spec:
         logRotator: {{ $config.driverSpecDefaults.nodePlugin.resources.logRotator | default dict | toYaml | nindent 10 }}
         plugin: {{ $config.driverSpecDefaults.nodePlugin.resources.plugin | default dict | toYaml | nindent 10 }}
       {{- end }}
+      {{- if $config.driverSpecDefaults.nodePlugin.podResources }}
+      podResources: {{ $config.driverSpecDefaults.nodePlugin.podResources | toYaml | nindent 8 }}
+      {{- end }}
       {{- if $config.driverSpecDefaults.nodePlugin.kubeletDirPath }}
       kubeletDirPath: {{ $config.driverSpecDefaults.nodePlugin.kubeletDirPath }}
       {{- end }}
@@ -108,7 +114,7 @@ spec:
       {{- end }}
       volumes:
         {{- if $config.driverSpecDefaults.nodePlugin.volumes }}
-        {{- toYaml $config.driverSpecDefaults.nodePlugin.volumes | nindent 4 }}
+        {{- toYaml $config.driverSpecDefaults.nodePlugin.volumes | nindent 8 }}
         {{- else }}
         []  # Empty list if no volumes are defined
         {{- end }}
@@ -137,6 +143,9 @@ spec:
         logRotator: {{ $config.driverSpecDefaults.controllerPlugin.resources.logRotator | default dict | toYaml | nindent 10 }}
         plugin: {{ $config.driverSpecDefaults.controllerPlugin.resources.plugin | default dict | toYaml | nindent 10 }}
       {{- end }}
+      {{- if $config.driverSpecDefaults.controllerPlugin.podResources }}
+      podResources: {{ $config.driverSpecDefaults.controllerPlugin.podResources | toYaml | nindent 8 }}
+      {{- end }}
       privileged: {{ $config.driverSpecDefaults.controllerPlugin.privileged | default false }}
       {{- if $config.driverSpecDefaults.controllerPlugin.priorityClassName }}
       priorityClassName: {{ $config.driverSpecDefaults.controllerPlugin.priorityClassName }}
@@ -148,7 +157,7 @@ spec:
       {{- toYaml $config.driverSpecDefaults.controllerPlugin.tolerations | nindent 8 }}
       volumes:
         {{- if $config.driverSpecDefaults.controllerPlugin.volumes }}
-        {{- toYaml $config.driverSpecDefaults.controllerPlugin.volumes | nindent 4 }}
+        {{- toYaml $config.driverSpecDefaults.controllerPlugin.volumes | nindent 8 }}
         {{- else }}
         []
         {{- end }}

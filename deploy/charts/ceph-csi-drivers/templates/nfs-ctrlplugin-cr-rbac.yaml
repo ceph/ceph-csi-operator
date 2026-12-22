@@ -2,6 +2,7 @@
 {{- $driver := .Values.drivers.nfs -}}
 {{- if $driver.enabled }}
 {{- $normalizedDriverName := include "normalizeDriverName" $driver.name }}
+{{- $scopedSecretNamespaces := include "ceph-csi-drivers.secretNamespaces" . -}}
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -75,12 +76,14 @@ rules:
   - create
   - update
   - patch
+{{- if not $scopedSecretNamespaces }}
 - apiGroups:
   - ""
   resources:
   - secrets
   verbs:
   - get
+{{- end }}
 - apiGroups:
   - snapshot.storage.k8s.io
   resources:

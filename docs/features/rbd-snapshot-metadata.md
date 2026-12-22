@@ -24,7 +24,7 @@ Users need to perform the following manual setup:
 1. Install the [SnapshotMetadataService CRD](https://github.com/kubernetes-csi/external-snapshot-metadata/blob/v1.2.0/client/config/crd/cbt.storage.k8s.io_snapshotmetadataservices.yaml)
 
    ```bash
-   kubectl create -f https://raw.githubusercontent.com/kubernetes-csi/external-snapshot-metadata/refs/tags/v1.2.0/client/config/crd/cbt.storage.k8s.io_snapshotmetadataservices.yaml
+   kubectl apply -f https://raw.githubusercontent.com/kubernetes-csi/external-snapshot-metadata/refs/tags/v1.2.0/client/config/crd/cbt.storage.k8s.io_snapshotmetadataservices.yaml
    ```
 
 2. Create a Service to expose the RBD driver pod
@@ -125,7 +125,10 @@ Users need to perform the following manual setup:
 
    > **Note:**
    > - `address`: Should point to the service created in step 2, replace `<service-name>`, `<driver-namespace>`, and `<service-port>` with your actual values from step 2
-   > - `audience`: Must be set to your RBD driver name (e.g., `rbd.csi.ceph.com`) as configured in the Driver CR name (step 5)
+   > - `audience`: Must be exactly the name of the RBD Driver CR (step 4), including any prefix
+   >   (e.g., `rbd.csi.ceph.com` for a Driver CR with that name).
+   >   The operator starts the sidecar with `--audience=<Driver CR name>`, and clients request
+   >   their token for the `audience` value in this CR, so the two must be identical.
    > - `caCert`: Base64-encoded CA certificate bundle
 
 ## Ceph-CSI Operator Responsibilities

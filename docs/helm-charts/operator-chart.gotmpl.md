@@ -54,6 +54,37 @@ This will create:
 
 **Note:** When deploying drivers on OpenShift, you must also enable OpenShift support in the drivers chart. See the [drivers chart documentation](./drivers-chart.md#openshift-installation) for details.
 
+### **Watching namespaces**
+
+By default the operator watches for Driver, CephConnection and ClientProfile
+resources in its own namespace only. Resources created in other namespaces are
+ignored: for example, a Driver CR there is not reconciled and no CSIDriver
+object is created. The OperatorConfig must always be in the operator's
+namespace.
+
+To manage drivers in other namespaces, set
+`controllerManager.manager.env.watchNamespace` to a comma-separated list of
+those namespaces (the operator's own namespace is always watched):
+
+```console
+helm install ceph-csi-operator --create-namespace --namespace ceph-csi-operator-system \
+  --set controllerManager.manager.env.watchNamespace=<driver-namespace> \
+  ceph-csi-operator/ceph-csi-operator
+```
+
+For an existing installation, or to list several namespaces (escape the comma,
+and don't add spaces or a trailing comma):
+
+```console
+helm upgrade ceph-csi-operator ceph-csi-operator/ceph-csi-operator \
+  --namespace ceph-csi-operator-system --reuse-values \
+  --version <installed-version> \
+  --set 'controllerManager.manager.env.watchNamespace=ns1\,ns2'
+```
+
+Watching all namespaces of the cluster is not supported; each namespace must
+be listed explicitly.
+
 ## Configuration
 
 The following table lists the configurable parameters of the ceph-csi-operator chart and their default values.
