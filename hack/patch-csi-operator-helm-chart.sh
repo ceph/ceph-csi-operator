@@ -80,4 +80,37 @@ if [[ "$CHART_DIR" == *"ceph-csi-operator"* ]]; then
   echo "Namespace replacement completed successfully"
 fi
 
+# Preserve the maintained label options when helmify regenerates the chart.
+python3 - "${CHART_DIR}/templates/deployment.yaml" <<'PYLABELS'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+text = path.read_text()
+replacements = [
+    ('''  labels:
+    control-plane: controller-manager
+  {{- include "ceph-csi-operator.labels" . | nindent 4 }}''',
+     '''  labels:
+    {{- $labels := mergeOverwrite (deepCopy .Values.controllerManager.deploymentLabels)
+        (include "ceph-csi-operator.labels" . | fromYaml) (dict "control-plane" "controller-manager") }}
+    {{- toYaml $labels | nindent 4 }}'''),
+    ('''      labels:
+        control-plane: ceph-csi-op-controller-manager
+      {{- include "ceph-csi-operator.selectorLabels" . | nindent 8 }}''',
+     '''      labels:
+        {{- $labels := mergeOverwrite (deepCopy .Values.controllerManager.podLabels)
+            (include "ceph-csi-operator.selectorLabels" . | fromYaml)
+            (dict "control-plane" "ceph-csi-op-controller-manager") }}
+        {{- toYaml $labels | nindent 8 }}'''),
+]
+for old, new in replacements:
+    if new in text:
+        continue
+    if old not in text:
+        raise SystemExit("operator deployment label template has changed")
+    text = text.replace(old, new, 1)
+path.write_text(text)
+PYLABELS
+
 exit 0

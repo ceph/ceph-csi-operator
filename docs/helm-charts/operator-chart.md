@@ -93,6 +93,7 @@ The following table lists the configurable parameters of the ceph-csi-operator c
 
 | Parameter | Description | Default |
 |-----------|-------------|---------|
+| `controllerManager.deploymentLabels` | Additional labels for the operator Deployment | `{}` |
 | `controllerManager.manager.args` | Arguments to pass to the manager container (default: ["--leader-elect"]) | `["--leader-elect"]` |
 | `controllerManager.manager.containerSecurityContext.allowPrivilegeEscalation` | Disallow privilege escalation for the manager container (default: false) | `false` |
 | `controllerManager.manager.containerSecurityContext.capabilities.drop` | List of capabilities to drop from the manager container (default: ["ALL"]) | `["ALL"]` |
@@ -106,6 +107,7 @@ The following table lists the configurable parameters of the ceph-csi-operator c
 | `controllerManager.manager.resources.requests.cpu` | CPU request for the manager container (default: "10m") | `"10m"` |
 | `controllerManager.manager.resources.requests.memory` | Memory request for the manager container (default: "64Mi") | `"64Mi"` |
 | `controllerManager.nodeSelector` | Node selector for the controller manager pod (default: {}) | `{}` |
+| `controllerManager.podLabels` | Additional labels for the operator pod template | `{}` |
 | `controllerManager.podSecurityContext.runAsNonRoot` | Run the pod as a non-root user (default: true) | `true` |
 | `controllerManager.priorityClassName` | Priority class name for the controller manager pod (default: "") | `""` |
 | `controllerManager.replicas` | Number of controller manager replicas (default: 1) | `1` |
