@@ -334,6 +334,39 @@ var _ = Describe("copyNonEmptyValues", func() {
 })
 
 var _ = Describe("mergeDriverSpecs", func() {
+	It("should inherit omitted addon and plugin settings while preserving driver overrides", func() {
+		defaults := &csiv1.DriverSpec{
+			DeployCsiAddons: ptr.To(true),
+			NodePlugin: &csiv1.NodePluginSpec{
+				Topology: &csiv1.TopologySpec{DomainLabels: []string{"topology.kubernetes.io/zone"}},
+			},
+			ControllerPlugin: &csiv1.ControllerPluginSpec{
+				HostNetwork:        ptr.To(true),
+				DeploymentStrategy: &appsv1.DeploymentStrategy{Type: appsv1.RecreateDeploymentStrategyType},
+			},
+		}
+		inherited := &csiv1.DriverSpec{
+			NodePlugin:       &csiv1.NodePluginSpec{},
+			ControllerPlugin: &csiv1.ControllerPluginSpec{},
+		}
+		mergeDriverSpecs(inherited, defaults)
+		Expect(inherited).To(Equal(defaults))
+
+		overrides := &csiv1.DriverSpec{
+			DeployCsiAddons: ptr.To(false),
+			NodePlugin: &csiv1.NodePluginSpec{
+				Topology: &csiv1.TopologySpec{DomainLabels: []string{"topology.kubernetes.io/region"}},
+			},
+			ControllerPlugin: &csiv1.ControllerPluginSpec{
+				HostNetwork:        ptr.To(false),
+				DeploymentStrategy: &appsv1.DeploymentStrategy{Type: appsv1.RollingUpdateDeploymentStrategyType},
+			},
+		}
+		perDriver := overrides.DeepCopy()
+		mergeDriverSpecs(perDriver, defaults)
+		Expect(perDriver).To(Equal(overrides))
+	})
+
 	It("should preserve a per-driver Ceph-CSI image variant and use the default otherwise", func() {
 		defaults := &csiv1.DriverSpec{CephCSIImageVariant: "rocky9"}
 

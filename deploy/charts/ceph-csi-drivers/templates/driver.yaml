@@ -39,11 +39,13 @@ spec:
   {{- if ne $driver.enableMetadata nil }}
   enableMetadata: {{ $driver.enableMetadata }}
   {{- end }}
-  enableFencing: {{ $driver.enableFencing }}
-  grpcTimeout: {{ $driver.grpcTimeout }}
-  snapshotPolicy: {{ $driver.snapshotPolicy }}
-  generateOMapInfo: {{ $driver.generateOMapInfo }}
-  fsGroupPolicy: {{ $driver.fsGroupPolicy }}
+  {{- range $key := list "enableFencing" "grpcTimeout" "snapshotPolicy" "generateOMapInfo" "fsGroupPolicy"
+        "attachRequired" "deployCsiAddons" "cephFsClientType" "kernelMountOptions" "fuseMountOptions" }}
+  {{- $value := get $driver $key }}
+  {{- if and (hasKey $driver $key) (ne $value nil) }}
+  {{ $key }}: {{ $value | toJson }}
+  {{- end }}
+  {{- end }}
   {{- if $driver.encryption }}
     {{- if $driver.encryption.configMapRef.name }}
   encryption:
@@ -51,127 +53,29 @@ spec:
       name: {{ $driver.encryption.configMapRef.name }}
     {{- end }}
   {{- end }}
-  attachRequired: {{ $driver.attachRequired  }}
-  deployCsiAddons: {{ $driver.deployCsiAddons  }}
-  cephFsClientType: {{ $driver.cephFsClientType  }}
-  kernelMountOptions:
-    {{- if $driver.kernelMountOptions }}
-    {{- toYaml $driver.kernelMountOptions | nindent 4 }}
-    {{- else }}
-    {}  # Empty map if not defined
-    {{- end }}
-  fuseMountOptions:
-    {{- if $driver.fuseMountOptions }}
-    {{- toYaml $driver.fuseMountOptions | nindent 4 }}
-    {{- else }}
-    {}  # Empty map if not defined
-    {{- end }}
   # Node Plugin Configuration
   nodePlugin:
     serviceAccountName: {{ $normalizedDriverName }}-nodeplugin-sa
-    {{- if $driver.nodePlugin }}
-    {{- if $driver.nodePlugin.updateStrategy }}
-    updateStrategy: {{ $driver.nodePlugin.updateStrategy | toYaml | nindent 6 }}
+    {{- $node := $driver.nodePlugin | default dict }}
+    {{- range $key := list "updateStrategy" "resources" "podResources" "kubeletDirPath" "enableSeLinuxHostMount"
+        "priorityClassName" "labels" "annotations" "affinity" "tolerations" "imagePullPolicy"
+        "topology" "volumes" "containerExtraArgs" }}
+    {{- $value := get $node $key }}
+    {{- if and (hasKey $node $key) (ne $value nil) }}
+    {{ $key }}: {{ $value | toYaml | nindent 6 }}
     {{- end }}
-    {{- if $driver.nodePlugin.resources }}
-    resources:
-      registrar: {{ $driver.nodePlugin.resources.registrar | default dict | toYaml | nindent 8 }}
-      liveness: {{ $driver.nodePlugin.resources.liveness | default dict | toYaml | nindent 8 }}
-      addons: {{ $driver.nodePlugin.resources.addons | default dict | toYaml | nindent 8 }}
-      logRotator: {{ $driver.nodePlugin.resources.logRotator | default dict | toYaml | nindent 8 }}
-      plugin: {{ $driver.nodePlugin.resources.plugin | default dict | toYaml | nindent 8 }}
     {{- end }}
-    {{- if $driver.nodePlugin.podResources }}
-    podResources: {{ $driver.nodePlugin.podResources | toYaml | nindent 6 }}
-    {{- end }}
-    {{- if $driver.nodePlugin.kubeletDirPath }}
-    kubeletDirPath: {{ $driver.nodePlugin.kubeletDirPath }}
-    {{- end }}
-    {{- if ne $driver.nodePlugin.enableSeLinuxHostMount nil }}
-    enableSeLinuxHostMount: {{ $driver.nodePlugin.enableSeLinuxHostMount }}
-    {{- end }}
-    {{- if $driver.nodePlugin.priorityClassName }}
-    priorityClassName: {{ $driver.nodePlugin.priorityClassName }}
-    {{- end }}
-    {{- if $driver.nodePlugin.labels }}
-    labels: {{ $driver.nodePlugin.labels | toYaml | nindent 6 }}
-    {{- end }}
-    {{- if $driver.nodePlugin.annotations }}
-    annotations: {{ $driver.nodePlugin.annotations | toYaml | nindent 6 }}
-    {{- end }}
-    {{- if $driver.nodePlugin.affinity }}
-    affinity: {{ $driver.nodePlugin.affinity | toYaml | nindent 6 }}
-    {{- end }}
-    {{- if ne $driver.nodePlugin.tolerations nil }}
-    tolerations: {{ $driver.nodePlugin.tolerations | toYaml | nindent 8 }}
-    {{- end }}
-    {{- if $driver.nodePlugin.imagePullPolicy }}
-    imagePullPolicy: {{ $driver.nodePlugin.imagePullPolicy }}
-    {{- end }}
-    {{- if $driver.nodePlugin.topology }}
-    topology:
-      domainLabels:
-        {{ $driver.nodePlugin.topology.domainLabels | toYaml | nindent 8 }}
-    {{- end }}
-    volumes:
-      {{- if $driver.nodePlugin.volumes }}
-      {{- toYaml $driver.nodePlugin.volumes | nindent 6 }}
-      {{- else }}
-      []  # Empty list if no volumes are defined
-      {{- end }}
-    {{- if $driver.nodePlugin.containerExtraArgs }}
-    containerExtraArgs:
-      {{- toYaml $driver.nodePlugin.containerExtraArgs | nindent 6 }}
-    {{- end }}
-  {{- end }}
   # Controller Plugin Configuration
   controllerPlugin:
     serviceAccountName: {{ $normalizedDriverName }}-ctrlplugin-sa
-    {{- if $driver.controllerPlugin }}
-    hostNetwork: {{ $driver.controllerPlugin.hostNetwork | default false }}
-    {{- if $driver.controllerPlugin.deploymentStrategy }}
-    deploymentStrategy: {{ $driver.controllerPlugin.deploymentStrategy | toYaml | nindent 6 }}
+    {{- $controller := $driver.controllerPlugin | default dict }}
+    {{- range $key := list "hostNetwork" "deploymentStrategy" "replicas" "resources" "podResources" "privileged"
+        "priorityClassName" "labels" "annotations" "affinity" "tolerations" "volumes"
+        "imagePullPolicy" "containerExtraArgs" }}
+    {{- $value := get $controller $key }}
+    {{- if and (hasKey $controller $key) (ne $value nil) }}
+    {{ $key }}: {{ $value | toYaml | nindent 6 }}
     {{- end }}
-    replicas: {{ $driver.controllerPlugin.replicas | default 2 }}
-    {{- if $driver.controllerPlugin.resources }}
-    resources:
-      attacher: {{ $driver.controllerPlugin.resources.attacher | default dict | toYaml | nindent 8 }}
-      snapshotter: {{ $driver.controllerPlugin.resources.snapshotter | default dict | toYaml | nindent 8 }}
-      resizer: {{ $driver.controllerPlugin.resources.resizer | default dict | toYaml | nindent 8 }}
-      provisioner: {{ $driver.controllerPlugin.resources.provisioner | default dict | toYaml | nindent 8 }}
-      omapGenerator: {{ $driver.controllerPlugin.resources.omapGenerator | default dict | toYaml | nindent 8 }}
-      liveness: {{ $driver.controllerPlugin.resources.liveness | default dict | toYaml | nindent 8 }}
-      addons: {{ $driver.controllerPlugin.resources.addons | default dict | toYaml | nindent 8 }}
-      logRotator: {{ $driver.controllerPlugin.resources.logRotator | default dict | toYaml | nindent 8 }}
-      plugin: {{ $driver.controllerPlugin.resources.plugin | default dict | toYaml | nindent 8 }}
     {{- end }}
-    {{- if $driver.controllerPlugin.podResources }}
-    podResources: {{ $driver.controllerPlugin.podResources | toYaml | nindent 6 }}
-    {{- end }}
-    privileged: {{ $driver.controllerPlugin.privileged | default false }}
-    {{- if $driver.controllerPlugin.priorityClassName }}
-    priorityClassName: {{ $driver.controllerPlugin.priorityClassName }}
-    {{- end }}
-    {{- if $driver.controllerPlugin.affinity }}
-    affinity: {{ $driver.controllerPlugin.affinity | toYaml | nindent 6 }}
-    {{- end }}
-    {{- if ne $driver.controllerPlugin.tolerations nil }}
-    tolerations:
-    {{- toYaml $driver.controllerPlugin.tolerations | nindent 8 }}
-    {{- end }}
-    volumes:
-      {{- if $driver.controllerPlugin.volumes }}
-      {{- toYaml $driver.controllerPlugin.volumes | nindent 6 }}
-      {{- else }}
-      []
-      {{- end }}
-    {{- if $driver.controllerPlugin.imagePullPolicy }}
-    imagePullPolicy: {{ $driver.controllerPlugin.imagePullPolicy }}
-    {{- end }}
-    {{- if $driver.controllerPlugin.containerExtraArgs }}
-    containerExtraArgs:
-      {{- toYaml $driver.controllerPlugin.containerExtraArgs | nindent 6 }}
-    {{- end }}
-  {{- end }}
 {{- end }}
 {{- end }}

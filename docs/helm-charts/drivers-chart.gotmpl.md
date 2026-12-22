@@ -76,13 +76,20 @@ ignores it. Set the value to the operator's namespace explicitly.
 
 ## Configuration
 
-### Driver log settings and tolerations
+### Driver defaults and overrides
 
-Drivers inherit log settings and node and controller plugin tolerations from
-`OperatorConfig.spec.driverSpecDefaults` when the corresponding driver settings
-are omitted. Set `operatorConfig.driverSpecDefaults` in the chart to configure
-these defaults for all drivers. With `operatorConfig.create: false`, the
-operator reads inherited settings from the existing OperatorConfig.
+Drivers inherit omitted settings from `OperatorConfig.spec.driverSpecDefaults`.
+Set `operatorConfig.driverSpecDefaults` in the chart to configure shared defaults.
+With `operatorConfig.create: false`, the operator reads inherited settings from
+the existing OperatorConfig.
+
+Use the commented examples in `values.yaml` to set a value for a specific
+driver. For example, `drivers.rbd.deployCsiAddons: false` disables CSI Addons
+for RBD even when the operator default is `true`.
+
+NFS now inherits the snapshot policy too. Set
+`drivers.nfs.snapshotPolicy: volumeSnapshot` to retain the previous chart behavior
+when the operator default is `none`.
 
 Set `drivers.<type>.log` to override log settings for a driver. Helm fills in
 any unspecified log fields from the chart's `operatorConfig.driverSpecDefaults.log`

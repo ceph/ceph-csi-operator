@@ -2078,6 +2078,9 @@ func mergeDriverSpecs(dest, src *csiv1.DriverSpec) {
 			if dest.UpdateStrategy == nil {
 				dest.UpdateStrategy = src.UpdateStrategy
 			}
+			if dest.Topology == nil {
+				dest.Topology = src.Topology
+			}
 			if dest.KubeletDirPath == "" {
 				dest.KubeletDirPath = src.KubeletDirPath
 			}
@@ -2141,6 +2144,12 @@ func mergeDriverSpecs(dest, src *csiv1.DriverSpec) {
 			}
 			if dest.Privileged == nil {
 				dest.Privileged = src.Privileged
+			}
+			if dest.HostNetwork == nil {
+				dest.HostNetwork = src.HostNetwork
+			}
+			if dest.DeploymentStrategy == nil {
+				dest.DeploymentStrategy = src.DeploymentStrategy
 			}
 			if dest.Resources.Attacher == nil {
 				dest.Resources.Attacher = src.Resources.Attacher
