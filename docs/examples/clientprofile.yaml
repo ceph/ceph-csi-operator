@@ -1,0 +1,38 @@
+# Client settings for one Ceph cluster. Use its name as the clusterID in
+# StorageClasses and VolumeSnapshotClasses.
+# Uncomment the fields you want to set.
+# On Rook, do not apply this file.
+# Field reference: kubectl explain clientprofile.spec
+apiVersion: csi.ceph.io/v1
+kind: ClientProfile
+metadata:
+  name: storage
+  namespace: ceph-csi-operator-system
+spec:
+  # Required. The CephConnection to use.
+  cephConnectionRef:
+    name: ceph-connection
+
+  # CephFS settings. subVolumeGroup defaults to csi; the rest are
+  # unset by default. controllerPublishSecret is used for attach and detach
+  # when the StorageClass sets none.
+  # cephFs:
+  #   subVolumeGroup: csi
+  #   kernelMountOptions:
+  #     ms_mode: secure
+  #   cephCsiSecrets:
+  #     controllerPublishSecret:
+  #       name: csi-cephfs-secret
+  #       namespace: default
+
+  # RBD settings, also used by NVMe-oF. All unset by default.
+  # radosNamespace cannot be changed once set.
+  # rbd:
+  #   radosNamespace: tenant-a
+  #   cephCsiSecrets:
+  #     controllerPublishSecret:
+  #       name: csi-rbd-secret
+  #       namespace: default
+  #     nodePublishSecret:
+  #       name: csi-rbd-secret
+  #       namespace: default
