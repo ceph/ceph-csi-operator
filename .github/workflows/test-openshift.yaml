@@ -1,0 +1,115 @@
+name: test-openshift
+on:
+  pull_request:
+    branches:
+      - main
+      - release-*
+
+    paths-ignore:
+      - 'docs/**' # ignore all the documents
+      - '*.md' # Ignore the Readme and PendingReleaseNote file
+      - '.*' # Ignore the config files
+
+defaults:
+  run:
+    # reference: https://docs.github.com/en/actions/reference/workflow-syntax-for-github-actions#using-a-specific-shell
+    shell: bash --noprofile --norc -eo pipefail -x {0}
+
+# cancel the in-progress workflow when PR is refreshed.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.head_ref || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  microshift:
+    name: microshift (${{ matrix.driver }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        driver:
+          - rbd
+          - cephfs
+          - nfs
+          - nvmeof
+    steps:
+      - name: checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+
+      - name: Load kernel modules
+        run: test/scripts/github-action-helper.sh load_kernel_modules
+
+      # Created before the MicroShift container starts so the OSD device is
+      # present in the bind-mounted /dev.
+      - name: Create extra disk for the Ceph OSD
+        run: test/scripts/github-action-helper.sh create_extra_disk
+
+      - name: Start MicroShift cluster
+        run: test/scripts/github-action-helper.sh start_microshift
+
+      - name: Build and install operator
+        run: |
+            IMAGE_TAG=test make docker-build
+            IMAGE_TAG=test make build-openshift-installer
+            # MicroShift runs its own CRI-O inside the cluster container,
+            # unlike minikube which shares the runner's docker daemon, so
+            # the image must be loaded into the cluster explicitly.
+            test/scripts/github-action-helper.sh load_image_into_microshift
+            kubectl create namespace csi-driver --dry-run=client -o yaml | kubectl apply -f -
+            kubectl apply --server-side --force-conflicts -f deploy/all-in-one/install-openshift.yaml
+            kubectl set env deployment/ceph-csi-operator-controller-manager -n ceph-csi-operator-system WATCH_NAMESPACE=csi-driver
+            kubectl rollout status deployment/ceph-csi-operator-controller-manager -n ceph-csi-operator-system --timeout=300s
+            source test/scripts/utils.sh
+            check_operator_health
+
+      - name: Deploy Rook Ceph cluster
+        run: test/scripts/github-action-helper.sh deploy_rook operator-openshift.yaml
+
+      - name: Deploy NVMe-oF gateway
+        if: matrix.driver == 'nvmeof'
+        run: test/scripts/github-action-helper.sh deploy_nvmeof
+
+      - name: Deploy CSI-Addons controller
+        uses: ./.github/actions/deploy-csi-addons
+
+      - name: Enable OpenShift SCC bindings in the drivers chart
+        run: |
+            yq eval '.openshift.enabled = true' -i deploy/charts/ceph-csi-drivers/values.yaml
+            yq eval '.openshift.sccClusterRoleName = "ceph-csi-operator-ceph-csi-scc-user"' -i deploy/charts/ceph-csi-drivers/values.yaml
+
+      - name: Deploy CSI driver
+        uses: ./.github/actions/deploy-kubectl-driver
+        with:
+          driverType: ${{ matrix.driver }}
+
+      # A nested MicroShift node can not see krbd devices mapped by the CSI
+      # node plugin, so RBD volumes are mounted via rbd-nbd instead.
+      - name: Use the rbd-nbd mounter for RBD
+        if: matrix.driver == 'rbd'
+        run: |
+            kubectl patch storageclass k8s-storage-e2e-rbd --type merge \
+              -p '{"parameters":{"mounter":"rbd-nbd"}}'
+
+      - name: Run E2E tests
+        uses: ./.github/actions/run-e2e-tests
+        with:
+          driverType: ${{ matrix.driver }}
+          logPrefix: microshift
+
+      - name: Collect logs
+        if: always()
+        run: |
+            kubectl -n ceph-csi-operator-system get pods -o wide || true
+            kubectl -n csi-driver get pods -o wide || true
+            kubectl -n rook-ceph get pods -o wide || true
+            kubectl -n ceph-csi-operator-system get events --sort-by=.lastTimestamp | tail -50 || true
+            kubectl -n ceph-csi-operator-system describe pods || true
+            docker logs microshift --tail 500 || true

@@ -1,0 +1,8 @@
+# Rewrite SCC names in ClusterRole rules[].resourceNames when a namePrefix is applied.
+nameReference:
+- kind: SecurityContextConstraints
+  group: security.openshift.io
+  fieldSpecs:
+  - kind: ClusterRole
+    group: rbac.authorization.k8s.io
+    path: rules/resourceNames
