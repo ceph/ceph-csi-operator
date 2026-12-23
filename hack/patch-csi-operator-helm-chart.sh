@@ -15,10 +15,10 @@ fi
 
 echo "Patching $SA_FILE for imagePullSecrets"
 
-# Use awk to insert the snippet before each '---' separator and at the end
+# Use awk to insert the snippet before the end of each "serviceAccount.create"
+# block, so that it is only rendered together with a ServiceAccount
 awk '
-  # Before printing a separator, print the snippet
-  /^---/ {
+  /^\{\{- end \}\}/ {
     print "{{- with .Values.imagePullSecrets }}"
     print "imagePullSecrets:"
     print "{{ toYaml . | indent 2 }}"
@@ -27,14 +27,6 @@ awk '
 
   # Print the current line
   { print }
-
-  # At the end of the file, print the snippet for the last section
-  END {
-    print "{{- with .Values.imagePullSecrets }}"
-    print "imagePullSecrets:"
-    print "{{ toYaml . | indent 2 }}"
-    print "{{- end }}"
-  }
 ' "$SA_FILE" >"${SA_FILE}.tmp"
 
 mv "${SA_FILE}.tmp" "$SA_FILE"
