@@ -183,7 +183,7 @@ type NodePluginSpec struct {
 	//+kubebuilder:validation:Optional
 	KubeletDirPath string `json:"kubeletDirPath,omitempty"`
 
-	// Control the host mount of /etc/selinux for csi plugin pods. Defaults to false
+	// Control the host mount of /etc/selinux for csi plugin pods. Defaults to true
 	//+kubebuilder:validation:Optional
 	EnableSeLinuxHostMount *bool `json:"enableSeLinuxHostMount,omitempty"`
 	// Topology settings for the plugin pods

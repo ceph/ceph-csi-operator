@@ -615,7 +615,11 @@ func (r *driverReconcile) reconcileK8sCsiDriver() error {
 				storagev1.FileFSGroupPolicy,
 			),
 		)
-		csiDriver.Spec.SELinuxMount = ptr.To(true)
+		nodePluginSpec := cmp.Or(r.driver.Spec.NodePlugin, &csiv1.NodePluginSpec{})
+		csiDriver.Spec.SELinuxMount = cmp.Or(
+			nodePluginSpec.EnableSeLinuxHostMount,
+			ptr.To(true),
+		)
 
 		return nil
 	})
@@ -1656,7 +1660,7 @@ func (r *driverReconcile) reconcileNodePluginDaemonSet() error {
 										utils.PluginMountDirVolumeMount(kubeletDirPath),
 										utils.PodsMountDirVolumeMount(kubeletDirPath),
 									}
-									if ptr.Deref(pluginSpec.EnableSeLinuxHostMount, false) {
+									if ptr.Deref(pluginSpec.EnableSeLinuxHostMount, true) {
 										mounts = append(mounts, utils.EtcSelinuxVolumeMount)
 									}
 									if r.driver.Spec.Encryption != nil {
@@ -1804,7 +1808,7 @@ func (r *driverReconcile) reconcileNodePluginDaemonSet() error {
 								utils.CsiMountInfoVolume(kubeletDirPath, r.driver.Name),
 							)
 						}
-						if ptr.Deref(pluginSpec.EnableSeLinuxHostMount, false) {
+						if ptr.Deref(pluginSpec.EnableSeLinuxHostMount, true) {
 							volumes = append(
 								volumes,
 								utils.EtcSelinuxVolume,
