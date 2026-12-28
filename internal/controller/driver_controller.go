@@ -615,7 +615,11 @@ func (r *driverReconcile) reconcileK8sCsiDriver() error {
 				storagev1.FileFSGroupPolicy,
 			),
 		)
-		csiDriver.Spec.SELinuxMount = ptr.To(true)
+		nodePluginSpec := cmp.Or(r.driver.Spec.NodePlugin, &csiv1.NodePluginSpec{})
+		csiDriver.Spec.SELinuxMount = cmp.Or(
+			nodePluginSpec.EnableSeLinuxHostMount,
+			ptr.To(false),
+		)
 
 		return nil
 	})

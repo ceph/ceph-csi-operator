@@ -15,11 +15,17 @@ every driver type.
 
 ## Why it is needed
 
-The operator always creates the `CSIDriver` object with `seLinuxMount: true`.
-For volumes where the kubelet applies the SELinux label at mount time (see the
-Kubernetes `SELinuxMountReadWriteOncePod` and `SELinuxMount` feature gates),
-the kubelet then passes a `context=...` mount option to the node plugin
-instead of relabeling the volume contents itself.
+By default the operator creates the `CSIDriver` object with
+`seLinuxMount: false`.  For volumes where the kubelet applies the SELinux
+label at mount time (see the Kubernetes SELinuxMountReadWriteOncePod`
+and `SELinuxMount` feature gates), kubelet must recursively relabel
+the volume contents itself before the node plugin mounts the volume.
+
+When `enableSeLinuxHostMount` is `true`, the operator creates the `CSIDriver`
+object with `seLinuxMount: true` which indicates to the kubelet that the
+plugin supports the 'context=' mount option. kubelet will then skip
+the recursive relabel and pass the `context=...` mount option to the node
+plugin, and the volume is mounted with the label applied to all inodes.
 
 The `mount` command in the plugin container only honors `context=` when
 libselinux reports SELinux as enabled, and libselinux needs
