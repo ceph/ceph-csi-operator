@@ -88,3 +88,6 @@ DriverInfo:
 
     # Support group snapshot
     groupSnapshot: true
+
+    # Supports mounting with the SELinux "-o context" mount option
+    seLinuxMount: true
