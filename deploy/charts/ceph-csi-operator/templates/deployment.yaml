@@ -5,8 +5,9 @@ metadata:
   name: {{ include "ceph-csi-operator.fullname" . }}-controller-manager
   namespace: {{ $root.Release.Namespace }}
   labels:
-    control-plane: controller-manager
-  {{- include "ceph-csi-operator.labels" . | nindent 4 }}
+    {{- $labels := mergeOverwrite (deepCopy .Values.controllerManager.deploymentLabels)
+        (include "ceph-csi-operator.labels" . | fromYaml) (dict "control-plane" "controller-manager") }}
+    {{- toYaml $labels | nindent 4 }}
 spec:
   replicas: {{ .Values.controllerManager.replicas }}
   selector:
@@ -16,8 +17,10 @@ spec:
   template:
     metadata:
       labels:
-        control-plane: ceph-csi-op-controller-manager
-      {{- include "ceph-csi-operator.selectorLabels" . | nindent 8 }}
+        {{- $labels := mergeOverwrite (deepCopy .Values.controllerManager.podLabels)
+            (include "ceph-csi-operator.selectorLabels" . | fromYaml)
+            (dict "control-plane" "ceph-csi-op-controller-manager") }}
+        {{- toYaml $labels | nindent 8 }}
       annotations:
         kubectl.kubernetes.io/default-container: manager
     spec:

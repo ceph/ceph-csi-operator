@@ -1,5 +1,9 @@
 # Controller manager configuration
 controllerManager:
+  # -- Additional labels for the operator Deployment
+  deploymentLabels: {}
+  # -- Additional labels for the operator pod template
+  podLabels: {}
   # Manager configuration
   manager:
     # -- Arguments to pass to the manager container (default: ["--leader-elect"])

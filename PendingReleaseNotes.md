@@ -18,6 +18,8 @@
 
 ## Features
 
+- Helm: Configure additional operator Deployment and pod labels with `controllerManager.deploymentLabels` and `controllerManager.podLabels`.
+
 - The `ceph-csi-drivers` chart can scope the CSI plugin Secret access to the
   namespaces that hold the Secrets (`rbac.secretNamespaces`) instead of granting
   cluster-wide access from the node and controller plugin ClusterRoles.
