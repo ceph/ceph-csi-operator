@@ -1,0 +1,79 @@
+# NVMe-oF CSI driver. Uncomment the fields you want to set.
+# On Rook, name it rook-ceph.nvmeof.csi.ceph.com and create it in Rook's
+# namespace.
+# Field reference: kubectl explain driver.spec
+apiVersion: csi.ceph.io/v1
+kind: Driver
+metadata:
+  # Use this name as the provisioner in StorageClasses.
+  name: nvmeof.csi.ceph.com
+  namespace: ceph-csi-operator-system
+spec:
+  # Log verbosity (0-5, default 0) and log rotation (default off,
+  # maxFiles defaults to 7).
+  # log:
+  #   verbosity: 1
+  #   rotation:
+  #     periodicity: daily
+  #     maxLogSize: 500M
+  #     maxFiles: 7
+
+  # ConfigMap with image overrides, see ../image-set.yaml
+  # (default: the built-in images).
+  # imageSet:
+  #   name: ceph-csi-operator-image-set
+
+  # Suffix added to the Ceph-CSI image tag (default: none).
+  # cephcsiImageVariant: rocky9
+
+  # gRPC timeout in seconds (default 150).
+  # grpcTimeout: 300
+
+  # volumeSnapshot (default), volumeGroupSnapshot or none.
+  # snapshotPolicy: none
+
+  # File (default), None or ReadWriteOnceWithFSType.
+  # fsGroupPolicy: ReadWriteOnceWithFSType
+
+  # KMS ConfigMap for encrypted volumes, see
+  # ../encryption-kms-config.yaml (default: none).
+  # encryption:
+  #   configMapName:
+  #     name: csi-kms-config
+
+  # Node plugin DaemonSet settings. priorityClassName and
+  # tolerations are unset by default.
+  # nodePlugin:
+  #   priorityClassName: system-node-critical
+  #   tolerations:
+  #     - key: storage-node
+  #       operator: Exists
+  #       effect: NoSchedule
+  #   kubeletDirPath: /var/lib/kubelet  # default
+
+  # Controller plugin Deployment settings. replicas defaults to 2,
+  # or 1 on a single-node cluster. Do not set it above the number of nodes.
+  # priorityClassName and resources are unset by default.
+  # controllerPlugin:
+  #   replicas: 3
+  #   priorityClassName: system-cluster-critical
+  #   resources:
+  #     provisioner:
+  #       requests:
+  #         cpu: 100m
+  #         memory: 128Mi
+
+  # false skips volume attach. Discouraged for ReadWriteOnce
+  # volumes (default true).
+  # attachRequired: false
+
+  # Liveness metrics sidecar (default off). Each driver needs a
+  # different port.
+  # liveness:
+  #   metricsPort: 9083
+
+  # Leader election timing in seconds (defaults shown).
+  # leaderElection:
+  #   leaseDuration: 137
+  #   renewDeadline: 107
+  #   retryPeriod: 26

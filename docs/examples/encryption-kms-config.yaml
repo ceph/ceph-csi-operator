@@ -1,0 +1,12 @@
+# Optional. KMS configuration for encrypted volumes, used when a Driver or
+# the OperatorConfig sets encryption to this name. Add one entry per KMS ID
+# that StorageClasses use as encryptionKMSID, see
+# https://github.com/ceph/ceph-csi/tree/devel/examples/kms
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: csi-kms-config
+  namespace: ceph-csi-operator-system
+data:
+  config.json: |
+    {}

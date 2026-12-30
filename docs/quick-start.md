@@ -55,7 +55,13 @@ ceph-csi-operator-controller-manager-67d45fd9ff-zgst7   2/2     Running   0     
 
 ### 3. Deploy Ceph-CSI Drivers
 
-Once the operator is installed, deploy the Ceph-CSI drivers:
+Once the operator is installed, deploy the Ceph-CSI drivers.
+
+> [!TIP]
+> Instead of creating the drivers, CephConnection and ClientProfile inline
+> as shown below, you can apply the example custom resources
+> from [docs/examples/](examples/README.md) and continue at
+> [step 7](#7-create-ceph-secrets).
 
 #### 3.1 Deploy the RBD Driver
 

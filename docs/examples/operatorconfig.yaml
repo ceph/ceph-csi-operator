@@ -1,0 +1,25 @@
+# Optional defaults for all drivers. Uncomment the fields you want to set.
+# The name must be ceph-csi-operator-config unless the operator's
+# OPERATOR_CONFIG_NAME environment variable is set.
+# On Rook, edit the OperatorConfig in Rook's operator.yaml instead.
+# Field reference: kubectl explain operatorconfig.spec
+apiVersion: csi.ceph.io/v1
+kind: OperatorConfig
+metadata:
+  name: ceph-csi-operator-config
+  namespace: ceph-csi-operator-system
+spec:
+  # Accepts any Driver spec field; each driver.yaml notes the
+  # defaults. Set liveness in each driver instead.
+  # driverSpecDefaults:
+  #   log:
+  #     verbosity: 1
+  #   imageSet:
+  #     name: ceph-csi-operator-image-set
+  #   deployCsiAddons: true     # RBD and CephFS only
+  #   cephFsClientType: kernel  # CephFS only
+  #   nodePlugin:
+  #     priorityClassName: system-node-critical
+  #     enableSeLinuxHostMount: true  # default false
+  #   controllerPlugin:
+  #     priorityClassName: system-cluster-critical
