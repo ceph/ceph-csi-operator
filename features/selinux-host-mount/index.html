@@ -1548,11 +1548,15 @@ it read-only at <code>/etc/selinux</code> in the <code>csi-&lt;driver type&gt;pl
 (for example <code>csi-rbdplugin</code>). Nothing else changes. The setting applies to
 every driver type.</p>
 <h2 id="why-it-is-needed">Why it is needed<a class="headerlink" href="#why-it-is-needed" title="Permanent link">&para;</a></h2>
-<p>The operator always creates the <code>CSIDriver</code> object with <code>seLinuxMount: true</code>.
-For volumes where the kubelet applies the SELinux label at mount time (see the
-Kubernetes <code>SELinuxMountReadWriteOncePod</code> and <code>SELinuxMount</code> feature gates),
-the kubelet then passes a <code>context=...</code> mount option to the node plugin
-instead of relabeling the volume contents itself.</p>
+<p>By default the operator creates the <code>CSIDriver</code> object with
+<code>seLinuxMount: false</code>.  For volumes where the kubelet applies the SELinux
+label at mount time (see the Kubernetes SELinuxMountReadWriteOncePod<code>and</code>SELinuxMount` feature gates), kubelet must recursively relabel
+the volume contents itself before the node plugin mounts the volume.</p>
+<p>When <code>enableSeLinuxHostMount</code> is <code>true</code>, the operator creates the <code>CSIDriver</code>
+object with <code>seLinuxMount: true</code> which indicates to the kubelet that the
+plugin supports the 'context=' mount option. kubelet will then skip
+the recursive relabel and pass the <code>context=...</code> mount option to the node
+plugin, and the volume is mounted with the label applied to all inodes.</p>
 <p>The <code>mount</code> command in the plugin container only honors <code>context=</code> when
 libselinux reports SELinux as enabled, and libselinux needs
 <code>/etc/selinux/config</code> for that. Without the host mount, that file is missing
