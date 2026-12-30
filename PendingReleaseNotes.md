@@ -16,6 +16,11 @@
   Driver CR. Extra arguments are appended after the operator's arguments, and
   the last `--audience` flag takes effect.
 
+- The `ceph-csi-drivers` chart now inherits unset driver settings from
+  `OperatorConfig.spec.driverSpecDefaults`. Set
+  `drivers.nfs.snapshotPolicy: volumeSnapshot` to retain the previous NFS chart
+  behavior when the operator default is `none`.
+
 ## Features
 
 - The `ceph-csi-drivers` chart can scope the CSI plugin Secret access to the

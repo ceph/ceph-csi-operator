@@ -76,6 +76,32 @@ ignores it. Set the value to the operator's namespace explicitly.
 
 ## Configuration
 
+### Driver defaults and overrides
+
+Drivers inherit omitted settings from `OperatorConfig.spec.driverSpecDefaults`.
+Set `operatorConfig.driverSpecDefaults` in the chart to configure shared defaults.
+With `operatorConfig.create: false`, the operator reads inherited settings from
+the existing OperatorConfig.
+
+Use the commented examples in `values.yaml` to set a value for a specific
+driver. For example, `drivers.rbd.deployCsiAddons: false` disables CSI Addons
+for RBD even when the operator default is `true`.
+
+NFS now inherits the snapshot policy too. Set
+`drivers.nfs.snapshotPolicy: volumeSnapshot` to retain the previous chart behavior
+when the operator default is `none`.
+
+Set `drivers.<type>.log` to override log settings for a driver. Helm fills in
+any unspecified log fields from the chart's `operatorConfig.driverSpecDefaults.log`
+values. Use `rotation.enabled: false` to disable rotation and `verbosity: 0`
+to select the default verbosity explicitly.
+
+Set `drivers.<type>.nodePlugin.tolerations` or
+`drivers.<type>.controllerPlugin.tolerations` to replace the corresponding
+toleration list. Set either list to `[]` to override the default with an empty list.
+
+### Chart values
+
 The following table lists the configurable parameters of the ceph-csi-drivers chart and their default values.
 
 {{ template "chart.valuesTable" . }}

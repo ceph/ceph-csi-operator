@@ -49,6 +49,8 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/helm/helm/v3.19.0/scripts/get-helm-3 | bash -s -- --version v3.19.0
       - name: Verify drivers chart Secret RBAC
         run: make verify-drivers-chart-secret-rbac
+      - name: Verify driver defaults and overrides
+        run: python3 test/scripts/test-helm-driver-inheritance.py
       - name: Generate operator helm document
         run: make generate-helm-docs
       - name: Check for uncommitted changes
