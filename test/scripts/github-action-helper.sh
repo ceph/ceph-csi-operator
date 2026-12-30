@@ -103,9 +103,12 @@ use_local_disk() {
 
 deploy_rook() {
   rook_version="${ROOK_VERSION}"
+  # operator-openshift.yaml adds the SCC permissions Rook's own pods need to
+  # be admitted on MicroShift; plain operator.yaml is used everywhere else.
+  local operator_manifest="${1:-operator.yaml}"
   kubectl_retry create -f https://raw.githubusercontent.com/rook/rook/$rook_version/deploy/examples/common.yaml
   kubectl_retry create -f https://raw.githubusercontent.com/rook/rook/$rook_version/deploy/examples/crds.yaml
-  curl https://raw.githubusercontent.com/rook/rook/$rook_version/deploy/examples/operator.yaml -o operator.yaml
+  curl https://raw.githubusercontent.com/rook/rook/$rook_version/deploy/examples/"${operator_manifest}" -o operator.yaml
   # Rook v1.20+ dropped its in-tree CSI driver and instead ships ceph-csi-operator
   # CRs (an ImageSet ConfigMap, an OperatorConfig, and per-driver Driver CRs) in
   # operator.yaml. This test deploys its own ceph-csi-operator and CSI CRs, so
@@ -222,6 +225,38 @@ timeout_command_exit_code() {
   exit 1
 }
 
+# Load the kernel modules the CSI drivers need. The nodeplugin pods modprobe
+# inside the shared host kernel, both on minikube and inside the MicroShift
+# container. nvme_tcp must be loadable for the NVMe-oF driver, and NFSv4
+# directory delegations are disabled because Ganesha < 9.9 answers
+# GET_DIR_DELEGATION with NFS4ERR_OP_ILLEGAL, so every stat() on the mount
+# fails with EREMOTEIO on kernel >= 6.19 (nfs-ganesha#1385). Remove once Ceph
+# ships Ganesha >= 9.9. Installing the extra kernel modules is best-effort:
+# package availability varies across runner kernels; the hard requirements
+# are verified at the end.
+function load_kernel_modules() {
+  sudo apt-get update -y || true
+  sudo apt-get install -y "linux-modules-extra-$(uname -r)" \
+    || sudo apt-get install -y linux-modules-extra-azure \
+    || true
+  sudo modprobe nvme_fabrics || true
+  sudo modprobe nvme_tcp || true
+  if [[ ! -d /sys/module/nvme_tcp ]]; then
+    echo "nvme_tcp kernel module is unavailable on this runner kernel: $(uname -r)"
+    exit 1
+  fi
+  sudo modprobe nbd || true
+  sudo modprobe nfsv4 2>/dev/null || sudo modprobe nfs 2>/dev/null || true
+  local param=/sys/module/nfsv4/parameters/directory_delegations
+  if [[ -e "${param}" ]]; then
+    echo N | sudo tee ${param}
+    [[ "$(sudo cat ${param})" =~ ^(N|0)$ ]]
+  else
+    echo "nfsv4 module parameter ${param} missing on kernel $(uname -r)"
+    exit 1
+  fi
+}
+
 install_minikube_with_none_driver() {
   CRICTL_VERSION="v1.35.0"
   MINIKUBE_VERSION="v1.38.0"
@@ -258,6 +293,43 @@ install_minikube_with_none_driver() {
   # ":test" image is found without a separate image-load step.
   minikube start --kubernetes-version="$kubernetes_version" --driver=none --container-runtime=docker --memory 6g --cpus=2 --addons ingress --cni=calico
   minikube logs
+}
+
+# Start a single-node MicroShift cluster (MINC) and point kubectl at it.
+function start_microshift() {
+  local image="quay.io/minc-org/minc:4.19.0-okd-scos.17-amd64"
+  docker pull "$image"
+  docker create \
+    --hostname 127.0.0.1.nip.io \
+    -it --privileged \
+    -p 127.0.0.1:6443:6443 \
+    --volume /dev:/dev \
+    --volume "/lib/modules:/lib/modules:ro" \
+    --volume minc-container-storage:/host-container \
+    --name microshift \
+    "$image"
+  docker start microshift
+  timeout 360 bash -c 'until docker exec microshift systemctl is-active microshift 2>/dev/null; do sleep 5; done'
+  mkdir -p "$HOME/.kube"
+  # shellcheck disable=SC2016 # $HOME must expand inside the subshell
+  timeout 120 bash -c '
+    until docker exec microshift \
+      cat /var/lib/microshift/resources/kubeadmin/127.0.0.1.nip.io/kubeconfig \
+      >"$HOME/.kube/config" 2>/dev/null && [ -s "$HOME/.kube/config" ]; do
+      sleep 5
+    done'
+  chmod 600 "$HOME/.kube/config"
+  kubectl wait --for=condition=Ready node --all --timeout=300s
+  kubectl get nodes -o wide
+}
+
+# Load the locally built operator image into the container storage inside the
+# MicroShift container.
+function load_image_into_microshift() {
+  local image="quay.io/cephcsi/ceph-csi-operator:test"
+  docker save "${image}" | docker exec -i microshift podman load
+  docker exec microshift podman image exists "${image}"
+  docker exec microshift crictl images | grep -F 'ceph-csi-operator'
 }
 
 ########

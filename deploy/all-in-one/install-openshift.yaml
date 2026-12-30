@@ -16083,7 +16083,7 @@ rules:
 - apiGroups:
   - security.openshift.io
   resourceNames:
-  - ceph-csi-scc
+  - ceph-csi-operator-ceph-csi-scc
   resources:
   - securitycontextconstraints
   verbs:

@@ -4,3 +4,6 @@ kind: Kustomization
 resources:
 - ../default
 - openshift-scc.yaml
+
+configurations:
+- name-reference.yaml
