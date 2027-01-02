@@ -18,6 +18,8 @@
 
 ## Features
 
+- Configure the controller-manager Pod to use a separate user namespace by
+  setting `hostUsers: false`.
 - The `ceph-csi-drivers` chart can scope the CSI plugin Secret access to the
   namespaces that hold the Secrets (`rbac.secretNamespaces`) instead of granting
   cluster-wide access from the node and controller plugin ClusterRoles.

@@ -18021,6 +18021,7 @@ spec:
             drop:
             - ALL
           readOnlyRootFilesystem: true
+      hostUsers: false
       securityContext:
         runAsNonRoot: true
       serviceAccountName: ceph-csi-operator-controller-manager
